@@ -99,7 +99,7 @@ const robots =
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-zinc-800 focus:text-zinc-100 focus:rounded-md focus:text-sm">
       Skip to content
     </a>
-    <header class="max-w-2xl mx-auto px-6 pt-10 pb-2">
+    <header class="max-w-2xl mx-auto px-3 sm:px-6 pt-10 pb-2">
       <nav class="flex items-center justify-between" aria-label="Main navigation">
         <a
           href="/"
@@ -107,7 +107,7 @@ const robots =
         >
           <span class="text-zinc-600">~$</span> paulkoeck
         </a>
-        <div class="flex items-center gap-5 text-sm text-zinc-400">
+        <div class="flex items-center gap-2 sm:gap-5 text-sm text-zinc-400">
           <a
             href="/projects"
             class:list={[
@@ -129,6 +129,17 @@ const robots =
             ]}
           >
             Writeups
+          </a>
+          <a
+            href="/blog"
+            class:list={[
+              "transition-colors",
+              pathname.startsWith("/blog")
+                ? "text-zinc-200"
+                : "hover:text-zinc-300",
+            ]}
+          >
+            Blog
           </a>
           <a
             href="/about"

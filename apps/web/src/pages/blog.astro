@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+
+const posts = [
+  {
+    title: "Backup Photos from Google Photos",
+    summary:
+      "A guide to exporting Google Photos and keeping a separate backup with Blinkdisk.",
+    url: "https://blinkdisk.com/blog/backup-photos-from-google-photos",
+    image:
+      "https://static.blinkdisk.com/blog/social/backup-photos-from-google-photos.jpg",
+    source: "Blinkdisk",
+  },
+];
+---
+
+<Base
+  title="Blog | Paul Koeck"
+  description="Blog posts and guides by Paul Koeck."
+>
+  <h1
+    class="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-50 mb-4"
+  >
+    Blog
+  </h1>
+  <p class="text-zinc-400 mb-14">Posts and guides published elsewhere.</p>
+
+  <div class="space-y-1">
+    {
+      posts.map((post) => (
+        <a
+          href={post.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block py-4 -mx-3 px-3 rounded-lg hover:bg-zinc-900/40 transition-colors"
+        >
+          <div class="mb-4 overflow-hidden rounded-lg border border-zinc-800/60 bg-zinc-900">
+            <img
+              src={post.image}
+              alt=""
+              width="1200"
+              height="630"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[1200/630] w-full object-cover opacity-90 transition-all duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
+            />
+          </div>
+          <div class="flex items-center gap-2.5 mb-1.5 text-sm">
+            <span class="font-medium uppercase text-xs tracking-widest text-zinc-400">
+              {post.source}
+            </span>
+            <span class="text-zinc-600">/</span>
+            <span class="text-zinc-500 font-mono text-xs">
+              {new URL(post.url).hostname}
+            </span>
+          </div>
+          <h2 class="font-medium text-zinc-200 group-hover:text-zinc-50 transition-colors text-base">
+            {post.title}
+          </h2>
+          <p class="text-sm text-zinc-500 mt-1 leading-relaxed">
+            {post.summary}
+          </p>
+        </a>
+      ))
+    }
+  </div>
+</Base>
