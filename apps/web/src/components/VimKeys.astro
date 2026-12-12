@@ -21,9 +21,9 @@
   function getLinks(): HTMLAnchorElement[] {
     return Array.from(
       document.querySelectorAll<HTMLAnchorElement>(
-        "main a[href].group, main a[href].cp-item",
+        "main a[href].group",
       ),
-    );
+    ).filter((link) => !link.closest("[hidden], details:not([open])"));
   }
 
   function getFocusedIndex(links: HTMLAnchorElement[]): number {
@@ -34,42 +34,7 @@
 
   function focusLink(link: HTMLAnchorElement) {
     link.focus({ preventScroll: true });
-    link.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }
-
-  // Command palette helpers
-  function cpIsOpen(): boolean {
-    return !document
-      .getElementById("command-palette")
-      ?.classList.contains("hidden");
-  }
-
-  function cpGetItems(): HTMLAnchorElement[] {
-    return Array.from(
-      document.querySelectorAll<HTMLAnchorElement>("#cp-results .cp-item"),
-    );
-  }
-
-  function cpGetActiveIndex(): number {
-    const items = cpGetItems();
-    return items.findIndex((el) => el.classList.contains("bg-zinc-800/70"));
-  }
-
-  function cpSetActive(index: number) {
-    const items = cpGetItems();
-    if (items.length === 0) return;
-    const clamped = Math.max(0, Math.min(index, items.length - 1));
-    items.forEach((el, i) => {
-      el.dataset.index = String(i);
-      if (i === clamped) {
-        el.classList.remove("text-zinc-400");
-        el.classList.add("bg-zinc-800/70", "text-zinc-100");
-        el.scrollIntoView({ block: "nearest" });
-      } else {
-        el.classList.remove("bg-zinc-800/70", "text-zinc-100");
-        el.classList.add("text-zinc-400");
-      }
-    });
+    link.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
   function clearG() {
@@ -81,18 +46,18 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    // Don't intercept when typing in inputs (except command palette special keys)
-    const inPalette = cpIsOpen();
-    const inputFocused =
-      document.activeElement?.id === "cp-input";
-
-    // Command palette is open — all keys handled there
-    if (inPalette) return;
-
-    // --- Page-level vim keys (only when not editing) ---
-    if (isEditing()) return;
+    if (isEditing() || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.isComposing) return;
 
     const key = e.key;
+    const modal = document.querySelector<HTMLDialogElement>("dialog[open]");
+    if (key === "?" && !e.repeat && (!modal || modal.id === "shortcuts")) {
+      e.preventDefault();
+      clearG();
+      if (modal) modal.close();
+      else document.querySelector<HTMLDialogElement>("#shortcuts")?.showModal();
+      return;
+    }
+    if (modal) return;
 
     // / to open command palette (like vim search)
     if (key === "/" && !e.metaKey && !e.ctrlKey) {
@@ -128,12 +93,12 @@
     }
 
     // gg = go to top, G = go to bottom
-    if (key === "G" && !e.shiftKey === false) {
+    if (key === "G") {
       e.preventDefault();
       if (links.length > 0) {
         focusLink(links[links.length - 1]);
       } else {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        window.scrollTo({ top: document.body.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       }
       clearG();
       return;
@@ -146,7 +111,7 @@
         if (links.length > 0) {
           focusLink(links[0]);
         } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
         }
         clearG();
         return;
@@ -158,18 +123,7 @@
       clearG();
     }
 
-    // H = go home, W = go to writeups, U = go to uses, A = go to about (quick nav)
-    if (key === "H" && !e.ctrlKey) {
-      window.location.href = "/";
-      return;
-    }
-    if (key === "W" && !e.ctrlKey) {
-      window.location.href = "/writeups";
-      return;
-    }
-    if (key === "A" && !e.ctrlKey) {
-      window.location.href = "/about";
-      return;
-    }
+    const routes: Record<string, string> = { H: "/", W: "/writeups", P: "/projects", A: "/about" };
+    if (Object.hasOwn(routes, key)) window.location.href = routes[key];
   });
 </script>

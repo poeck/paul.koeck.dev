@@ -6,10 +6,22 @@ platform: Discord
 tags: [privacy, open-graph, cache-bypass, tracking, discord, http, side-channel]
 summary: "Discord does not have read receipts by design. However, a bug in the OG image proxy reveals not only when a message was viewed, but also how often and for how long."
 published: true
+timeline:
+  - date: "2024-12-21"
+    title: Vulnerability reported to Discord via HackerOne
+    milestone: reported
+  - date: "2025-01-03"
+    title: Report triaged, initial severity assessment
+  - date: "2025-01-15"
+    title: Validity confirmed, bounty paid, report resolved
+    milestone: resolved
+  - date: "2025-02-10"
+    title: Public disclosure approved
 ---
 
 import Callout from "../../components/Callout.astro";
 import Timeline from "../../components/Timeline.astro";
+import ReadingDiagram from "../../components/ReadingDiagram.astro";
 import HttpRequest from "../../components/HttpRequest.astro";
 
 ## The Idea
@@ -19,6 +31,8 @@ Discord deliberately does not have read receipts. It's one of the platform's unw
 I was looking at how Discord renders link previews. When you paste a URL into a message, the backend fetches the page, parses the OpenGraph meta tags, and shows a preview embed with whatever `og:image` the page declared. The image itself never loads from the original server in a user's client. Discord proxies it through `images-ext-1.discordapp.net` and caches it. That's clearly intentional: if the client loaded the image directly, every recipient opening the channel would generate a hit on the original host, and the sender would learn exactly when each recipient was online and reading.
 
 So the proxy exists to protect recipients from sender-side tracking. That's a good design. I wanted to know how tightly it held up.
+
+<ReadingDiagram />
 
 ## The Normal Flow
 
@@ -58,7 +72,7 @@ That's not just a read receipt. That's a timing signal. The total window is roug
 
 ## Proof of Concept
 
-<img src="/writeups/discord.jpg" class="rounded-xl" />
+<img src="/writeups/discord.jpg" alt="Example activity log showing one click and two message views with estimated durations." width="1920" height="991" loading="lazy" decoding="async" class="rounded-xl" />
 
 I built a small PoC app that automates the whole thing. You create a tracking link with a slug and a redirect URL, and share the resulting link anywhere on Discord. A few details worth calling out:
 
@@ -94,9 +108,4 @@ What a sender can learn:
 
 ## Timeline
 
-<Timeline events={[
-  { date: "2024-12-21", title: "Vulnerability reported to Discord via HackerOne" },
-  { date: "2025-01-03", title: "Report triaged, initial severity assessment" },
-  { date: "2025-01-15", title: "Validity confirmed, bounty paid, report resolved" },
-  { date: "2025-02-10", title: "Public disclosure approved" },
-]} />
+<Timeline events={frontmatter.timeline} />

@@ -1,0 +1,24 @@
+---
+name: Inlark
+year: 2026
+url: https://inlark.com
+description: One desktop inbox for all your email accounts, built for the keyboard
+hero: /projects/inlark.webp
+order: 0
+active: true
+---
+
+import BrowserFrame from "../../components/BrowserFrame.astro";
+
+<BrowserFrame url="inlark.com">
+  <img src="/projects/inlark.webp" data-scheme="light" alt="Inlark’s “Email, at ease.” homepage with a unified inbox against a sunrise over the mountains" width="1920" height="1200" loading="lazy" decoding="async" class="w-full" />
+  <img src="/projects/inlark-dark.webp" data-scheme="dark" alt="Inlark’s “Email, at ease.” homepage with a unified inbox against a starry mountain sky" width="1920" height="1200" loading="lazy" decoding="async" class="w-full" />
+</BrowserFrame>
+
+I want all my email in one place right up until I hit Reply. Then I care very much which account I’m using.
+
+Inlark gives each account a color so I can tell at a glance which address a message came in on. When I reply, it picks that address for me.
+
+If you use Vim, a couple of the shortcuts will feel familiar. Try `J` and `K` to move between conversations in the [demo inbox](https://inlark.com), `Enter` to open one, and `E` to archive it. Yes, I put a working inbox on the landing page.
+
+The app runs on Linux, macOS, and Windows and talks directly to your mail provider over IMAP or JMAP. You don’t need an Inlark account. There’s no telemetry, and the [source is on GitHub](https://github.com/inlark/inlark) under AGPL-3.0.

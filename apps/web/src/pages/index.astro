@@ -1,87 +1,71 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
+import Catalog from "../components/Catalog.astro";
+import ProjectGallery from "../components/ProjectGallery.astro";
+import ProfileLinks from "../components/ProfileLinks.astro";
+import { city } from "../lib/location";
+import Beetle from "../components/Beetle.astro";
+import Nameplate from "../components/Nameplate.astro";
+import Postcard from "../components/Postcard.astro";
+import { Icon } from "astro-icon/components";
+import { publishedWriteups, projectGroups } from "../lib/content";
 
-const writeups = (await getCollection("writeups"))
-  .filter((w) => w.data.published)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
-
-const severityColors: Record<string, string> = {
-  critical: "text-severity-critical",
-  high: "text-severity-high",
-  medium: "text-severity-medium",
-  low: "text-severity-low",
-  info: "text-severity-info",
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Paul Koeck",
-  url: "https://paul.koeck.dev",
-  description:
-    "Security researcher and developer. Vulnerability writeups and security research.",
-  author: {
-    "@type": "Person",
-    name: "Paul Koeck",
-    url: "https://paul.koeck.dev",
-  },
-};
+const writeups = await publishedWriteups();
+const { featured } = await projectGroups();
 ---
 
-<Base title="Paul Koeck | Security Researcher & Developer">
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<Base
+  title="Paul Koeck (Paul Köck) | Security Researcher & Developer"
+  description={`Paul Koeck (Paul Köck) is a security researcher and full-stack developer in ${city}, Austria. Read his vulnerability writeups and explore Inlark, BlinkDisk, and more.`}
+>
 
-  <section class="mb-20 flex flex-col">
-    <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-50 leading-tight mb-2">
-      Paul Koeck
-    </h1>
-    <p class="text-zinc-400 text-lg leading-relaxed">
-      Full-stack developer and security researcher.
-    </p>
-  </section>
+  <div class="poster">
+    <Postcard />
+    <Nameplate />
+    <Beetle />
+    <div class="legend micro">
+      <span>Fig. 01 &nbsp; / &nbsp; <b>Stag beetle</b></span>
+      <ProfileLinks compact />
+    </div>
+  </div>
 
-  {
-    writeups.length > 0 && (
-      <section>
-        <h2 class="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-8">
-          Recent writeups
-        </h2>
-        <div class="space-y-1">
-          {writeups.map((writeup) => (
-            <a
-              href={`/writeups/${writeup.id}`}
-              class="group block py-4 -mx-3 px-3 rounded-lg hover:bg-zinc-900/40 transition-colors"
-            >
-              <div class="flex items-center gap-2.5 mb-1.5 text-sm">
-                <span
-                  class:list={[
-                    "font-medium uppercase text-xs tracking-widest",
-                    severityColors[writeup.data.severity],
-                  ]}
-                >
-                  {writeup.data.severity}
-                </span>
-                <span class="text-zinc-600">/</span>
-                <span class="text-zinc-500">{writeup.data.platform}</span>
-              </div>
-              <h3 class="font-medium text-zinc-200 group-hover:text-zinc-50 transition-colors">
-                {writeup.data.title}
-              </h3>
-              <p class="text-sm text-zinc-500 mt-1 leading-relaxed">
-                {writeup.data.summary}
-              </p>
-            </a>
-          ))}
-        </div>
-        <a
-          href="/writeups"
-          class="inline-block mt-10 text-sm text-zinc-400 hover:text-zinc-300 transition-colors"
-        >
-          All writeups &rarr;
-        </a>
-      </section>
-    )
-  }
+  {writeups.length > 0 && (
+    <section id="writeups">
+      <div class="section-head">
+        <h2 class="section-title">Latest writeups</h2>
+        <a class="micro route-link" href="/writeups" aria-label="View all writeups">View all <Icon name="lucide:arrow-up-right" size={17} /></a>
+      </div>
+      <Catalog writeups={writeups.slice(0, 3)} expanded nested />
+    </section>
+  )}
+
+  {featured.length > 0 && (
+    <section id="projects">
+      <div class="section-head">
+        <h2 class="section-title">Featured projects</h2>
+        <a class="micro route-link" href="/projects" aria-label="View all projects">View all <Icon name="lucide:arrow-up-right" size={17} /></a>
+      </div>
+      <ProjectGallery projects={featured} />
+    </section>
+  )}
 </Base>
+
+<style>
+  .poster { position: relative; padding-top: 3.5vw; }
+  .legend { display: flex; align-items: center; justify-content: space-between; padding-top: 1.2vw; }
+  .legend b { font-style: italic; color: var(--blue); }
+  section { margin-top: clamp(3rem, 5vw, 6rem); }
+  #projects { border-bottom: 1px solid var(--rule); }
+  .route-link { min-height: 2.75rem; }
+  @media(min-width: 641px) and (max-width: 1180px) {
+    .poster { margin-top: 1.35rem; }
+  }
+  @media(max-width: 640px) {
+    .poster { padding-top: max(2.6rem, 10.5vw); }
+    .legend { padding-top: 3.5vw; }
+    section { margin-top: 2.25rem; }
+    .section-head { padding-bottom: .5rem; gap: .35rem; }
+    .section-title { font-size: clamp(1.33rem, 6.35vw, 1.85rem); }
+    .route-link { gap: .3rem; }
+  }
+</style>

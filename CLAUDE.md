@@ -55,12 +55,12 @@ tags: string[]
 summary: string
 cve: string (optional, e.g. CVE-2026-1234)
 ghsa: string (optional, e.g. GHSA-abcd-efgh-ijkl)
-published: boolean (default: true)
+published: boolean (default: false)
 ```
 
 Schema defined in `apps/web/src/content.config.ts` using Astro 6 glob loader.
 
-Set `published: false` to hide a writeup from the site (draft mode).
+Keep confidential drafts in the Git-ignored `draft/` directory at the repository root, outside the web app. Only move a report into `apps/web/src/content/writeups/` and set `published: true` once it is ready for public release. The flag controls site visibility but cannot keep committed source files private.
 
 ## MDX Components
 

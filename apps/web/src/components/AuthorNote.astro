@@ -1,0 +1,43 @@
+---
+import { Icon } from "astro-icon/components";
+import { city } from "../lib/location";
+import Signature from "./Signature.astro";
+---
+<section aria-label="About the author">
+  <div class="photo">
+    <img src="/portrait.jpg" loading="lazy" decoding="async" width="406" height="406" alt="Paul Koeck" />
+    <div class="signature" aria-hidden="true"><Signature /></div>
+  </div>
+  <div>
+    <h2>Hey, I’m Paul<span>.</span></h2>
+    <p>I’m a security researcher and developer in {city}. When I’m not looking for bugs in other people’s software, I’m busy putting them in my own.</p>
+    <nav class="micro" aria-label="More from Paul">
+      <a class="route-link" href="/writeups">More research <Icon name="lucide:arrow-up-right" size={16}/></a>
+      <a class="route-link" href="/about">About me <Icon name="lucide:arrow-up-right" size={16}/></a>
+      <a class="route-link" href="/rss.xml"><Icon name="lucide:rss" size={15}/> Follow via RSS</a>
+    </nav>
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid; grid-template-columns: 19% 1fr; align-items: start;
+    gap: 6%; margin-top: 3.5rem; border-top: 1px solid var(--rule-strong);
+    padding-top: 2rem;
+  }
+  .photo { rotate: -4deg; padding: 5%; border: 1px solid var(--rule); }
+  img { width: 100%; filter: grayscale(1); }
+  .signature { width: 54%; margin: 4% auto 0; color: var(--blue); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; font-weight: 580; letter-spacing: -.05em; }
+  span { color: var(--blue); }
+  p { color: var(--body-text); font-size: 1.06rem; font-weight: 430; line-height: 1.55; margin: .65rem 0 .85rem; text-wrap: pretty; }
+  nav { display: flex; flex-wrap: wrap; column-gap: 1.4rem; font-size: .79rem; }
+  a { min-height: 2.6rem; }
+  @media(max-width: 600px) {
+    section { grid-template-columns: 4.25rem 1fr; gap: .75rem 1.25rem; align-items: center; padding-top: 1.5rem; margin-top: 2.5rem; }
+    section > div:last-child { display: contents; }
+    p, nav { grid-column: 1 / -1; margin: 0; }
+    nav { font-size: .68rem; column-gap: 1rem; }
+    a { gap: .25rem; }
+  }
+</style>

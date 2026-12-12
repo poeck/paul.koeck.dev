@@ -1,0 +1,157 @@
+---
+const cabins = Array.from({ length: 15 }, (_, i) => i * 24);
+const roofs = [
+  [0, 266, 91], [80, 289, 68], [128, 273, 63], [175, 300, 53],
+  [213, 302, 70], [270, 286, 104], [368, 301, 66], [418, 288, 68],
+  [469, 308, 110], [555, 320, 137], [685, 285, 60], [738, 256, 85],
+];
+---
+<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Vienna skyline with St. Stephen’s Cathedral, the giant Ferris wheel and a red tram">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-90" x2="0" y2="500">
+      <stop stop-color="var(--zenith)" />
+      <stop offset=".69" stop-color="var(--horizon)" />
+    </linearGradient>
+    <pattern id="paper-grain" width="160" height="160" patternUnits="userSpaceOnUse">
+      <filter id="fibres"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+      <rect width="100%" height="100%" filter="url(#fibres)" opacity=".32"/>
+    </pattern>
+    <pattern id="windows" width="17" height="21" patternUnits="userSpaceOnUse">
+      <path d="M5 5Q8 1 11 5V15H5Z" fill="var(--window)" />
+      <path d="M3 16H13" stroke="var(--near)" stroke-width="1.5" />
+    </pattern>
+    <pattern id="tiles" width="20" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 0H20V22H0Z" fill="var(--near)"/>
+      <path d="M0 0L10 11L20 0M0 11L10 22L20 11" fill="none" stroke="#62b5b4" stroke-width="4"/>
+      <path d="M0 0L10 11L20 0" fill="none" stroke="#ffe0a6" stroke-width="2"/>
+    </pattern>
+    <g id="cabin">
+      <path d="M0 0V7M-10 8L0 2L10 8" stroke="var(--ink-blue)" stroke-width="1.6" fill="none"/>
+      <rect x="-13" y="6" width="26" height="15" rx="1" fill="#ed4930" stroke="var(--ink-blue)" stroke-width="1.5"/>
+      <path d="M-14 7H14" stroke="var(--ink-blue)" stroke-width="3"/>
+      <path d="M-10 10H-7V15H-10ZM-4 10H-1V15H-4ZM2 10H5V15H2ZM8 10H10V15H8Z" fill="#fff1bc"/>
+    </g>
+    <g id="lamp">
+      <path d="M-5 0H5L2 -12V-68H-2V-12ZM-5 -64L-9 -83L0 -93L9 -83L5 -64Z" fill="var(--ink-blue)"/>
+      <path d="M-5 -81H5L3 -68H-3Z" fill="#ffe1a3"/>
+    </g>
+  </defs>
+
+  <!-- Taller cards reveal more sky above the city. -->
+  <path fill="url(#sky)" d="M0 -800H800V500H0Z" />
+  <circle class="sun" cx="417" cy="106" r="44" fill="#fff1ba"/>
+  <path fill="#fff6dc" opacity=".42" d="M467 -126L618 -138L687 -126ZM518 -83L665 -92L800 -83Z"/>
+  <g class="stars" stroke="#fff9dc" stroke-linecap="round">
+    <path stroke-width="2.5" d="M55 17h0M218 28h0M386 69h0M471 25h0M499 111h0M531 77h0M620 19h0M664 129h0M768 48h0M136 167h0M755 107h0M447 131h0"/>
+    <path d="M355 60h14m-7 -7v14M522 32h6m-3 -3v6M690 48h10m-5 -5v10M305 130h8m-4 -4v8"/>
+  </g>
+  <path fill="#fff6dc" opacity=".58" d="M315 145L424 136L487 145ZM625 50L731 43L818 44L817 50ZM412 87L472 79L535 86ZM0 180L195 171L226 180Z"/>
+  <path fill="var(--far)" d="M0 211Q95 178 219 231T470 225T800 202V381H0Z"/>
+  <path fill="var(--shade)" d="M0 239L67 234V207H91V239H124V216H200V249L266 216L300 238H335V223H352V206H389V232H424V208H473V235H491V202H563V242H696V227H723V202H754V232H800V361H0Z"/>
+
+  <!-- Dome, lantern and paired columns -->
+  <g transform="translate(145 239)">
+    <path fill="var(--cream)" d="M-59 86V20H-33V-19H33V20H59V86Z"/>
+    <path fill="#337280" d="M-36 -16Q-36 -56 -6 -62V-72H6V-62Q36 -56 36 -16Z"/>
+    <path fill="#67b6af" d="M-33 -20Q-29 -49 -6 -60Q-17 -46 -16 -20ZM-9 -20Q-10 -52 0 -60L7 -20Z"/>
+    <path fill="var(--near)" d="M-39 -14V-20H39V-14ZM-8 -72L0 -89L8 -72ZM-54 31L0 5L54 31ZM-76 70V-12H-65V70ZM63 70V-12H74V70Z"/>
+    <path stroke="var(--near)" stroke-width="4" d="M-70 -12V-32M68 -12V-32M-21 -10V6M-7 -10V6M7 -10V6M21 -10V6"/>
+  </g>
+
+  <!-- Cathedral with a tiled roof and the tall south tower -->
+  <g transform="translate(316 275)">
+    <path d="M-80 51V-17H85V51" fill="var(--cream)"/>
+    <path d="M-92 -16L-63 -69L47 -68L94 -16Z" fill="url(#tiles)"/>
+    <path fill="var(--near)" d="M-82 -14L-73 -81L-66 -14ZM-54 32V-3L-47 -12L-40 -3V32ZM-22 32V-3L-15 -12L-8 -3V32ZM60 32V-3L67 -12L74 -3V32Z"/>
+    <path fill="var(--cream)" d="M5 42V-64L16 -94L26 -167L39 -94L49 -64V42Z"/>
+    <path fill="var(--near)" d="M26 -198L41 -83L34 -89L26 -111L19 -86L12 -78ZM0 -29L6 -112L14 -55L22 -73L27 -94L32 -73L42 -55L49 -112L54 -29L40 -34L27 -53L13 -34Z"/>
+    <path fill="var(--near)" d="M35 32V-22L40 -30L44 -22V32ZM12 32V-22L17 -30L21 -22V32Z"/>
+    <path stroke="var(--near)" stroke-width="2" d="M26 -192V-215M21 -209H31M12 -91H41M14 -101H39M15 -112H37M16 -123H36M18 -133H34"/>
+    <circle cx="27" cy="-38" r="7" fill="var(--near)"/><circle cx="27" cy="-38" r="4" fill="#ffd195"/>
+  </g>
+
+  <!-- Each suspended cabin counter-rotates to stay level. -->
+  <g transform="translate(597 181)">
+    <path d="M-70 158L0 -8L70 158M-53 126L54 126L-34 74H33L-53 126" stroke="var(--ink-blue)" stroke-width="7" fill="none"/>
+    <g class="wheel">
+      <g fill="none" stroke="var(--ink-blue)">
+        <circle r="114" stroke-width="4"/>
+        <circle r="107" stroke-width="2"/>
+        <circle r="23" stroke-width="2"/>
+        {cabins.map(angle => <path transform={`rotate(${angle})`} d="M0 0L-22 -105L0 -114L22 -105Z" stroke-width="1.5" />)}
+      </g>
+      <circle r="13" fill="#e33e28" stroke="var(--ink-blue)" stroke-width="4"/>
+      {cabins.map(angle => (
+        <g transform={`rotate(${angle}) translate(0 -114) rotate(${-angle})`}>
+          <g class="passenger"><use href="#cabin" /></g>
+        </g>
+      ))}
+    </g>
+  </g>
+  {roofs.map(([x, y, width], i) => (
+    <g transform={`translate(${x} ${y})`}>
+      <path d={`M-4 0L10 -18H${width - 13}L${width + 4} 0Z`} fill={i % 3 ? "var(--near)" : "#a9473c"}/>
+      <rect width={width} height="110" fill={i % 2 ? "var(--cream)" : "var(--far)"} />
+      <rect width={width} height="110" fill="url(#windows)" />
+      <path d={`M0 0H${width}M0 23H${width}`} stroke="var(--ridge)" stroke-width="3" />
+    </g>
+  ))}
+  <g fill="var(--near)">
+    {[0, 39, 68, 87, 190, 207, 509, 537, 579, 595, 728, 754, 800].map((x,i) =>
+      <circle cx={x} cy={342 - i%3 * 9} r={29+i%4*6}/>)}
+  </g>
+  <path fill="var(--ink-blue)" d="M0 360H800V500H0Z"/>
+  <path fill="var(--river)" d="M0 421H800V500H0Z"/>
+  <path d="M0 435H208M44 459H245M124 480H201M272 448H491M427 471H512M549 462H778M696 436H820M525 487H678" stroke="var(--cream)" stroke-width="4" opacity=".65"/>
+  <path fill="var(--ink-blue)" d="M0 493V400H800V493H765Q744 419 643 419Q545 419 518 493H480Q452 419 350 419Q242 419 218 493H180Q154 419 48 419Q11 419 0 425Z"/>
+  <path d="M0 377H800M0 397H800M0 352H800" stroke="var(--shade)" stroke-width="5"/>
+  <path stroke="var(--ridge)" stroke-width="8" stroke-dasharray="4 10" d="M0 387H800"/>
+
+  <!-- Red and cream tram crossing the bridge -->
+  <g transform="translate(238 282)">
+    <path d="M-250 -12H570M60 26L45 8L72 -12H83M45 8L83 26" stroke="var(--ink-blue)" stroke-width="3" fill="none"/>
+    <path fill="var(--ink-blue)" d="M3 73H248V82H3Z"/>
+    {[0, 129].map(x => (
+      <g transform={`translate(${x} 0)`} stroke="var(--ink-blue)" stroke-width="2">
+        <rect x="3" y="24" width="116" height="48" rx="7" fill="#fff1cd"/>
+        <path d="M1 30Q4 19 17 20H104Q117 20 121 30ZM3 57H119V74H3Z" fill="#e83920"/>
+        {[10, 28, 46, 64, 82, 100].map(left => (
+          <rect x={left} y="35" width="13" height="17" rx="2" fill="var(--window)" stroke-width="1" />
+        ))}
+        <path d="M25 35V73M96 35V73" stroke-width="1.5" />
+        <path d="M6 61H117" stroke="#fff1cd" stroke-width="1.5" />
+      </g>
+    ))}
+  </g>
+  {[40, 182, 549, 735].map(x => <use href="#lamp" x={x} y="361" />)}
+  <path fill="url(#paper-grain)" d="M0 -800H800V500H0Z"/>
+</svg>
+
+<style>
+  svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    --zenith: #1858b2; --horizon: #ffd5aa; --far: #9ab0d9; --cream: #fff0c8;
+    --shade: #6381bc; --ridge: #255298; --near: #173d7c; --ink-blue: #071e47;
+    --river: #508aca; --window: var(--ink-blue);
+  }
+  .stars { display: none; }
+  :global([data-sky="dusk"]) svg {
+    --zenith: #53459b; --horizon: #ff955d; --far: #bd8cac; --cream: #ffd8ae;
+    --shade: #7a68a7; --ridge: #453e86; --near: #242663; --ink-blue: #14143c;
+    --river: #c97f99; --window: #ffe295;
+  }
+  :global([data-sky="night"]) svg {
+    --zenith: #060d36; --horizon: #637ecf; --far: #42609f; --cream: #839edc;
+    --shade: #2a4087; --ridge: #1d3780; --near: #111e4e; --ink-blue: #070d27;
+    --river: #3453aa; --window: #ffdd8c;
+  }
+  :global([data-sky="night"]) .stars { display: block; }
+  @container (max-width: 27rem) {
+    .sun { transform: translate(190px, -155px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(dialog[open]) .wheel, :global(dialog[open]) .passenger { animation: turn 72s linear infinite; }
+    :global(dialog[open]) .passenger { animation-direction: reverse; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+  }
+</style>

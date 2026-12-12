@@ -3,46 +3,28 @@ interface Props {
   type?: "info" | "warning" | "danger" | "tip";
   title?: string;
 }
-
 const { type = "info", title } = Astro.props;
-
-const config: Record<
-  string,
-  { border: string; accent: string; defaultTitle: string }
-> = {
-  info: {
-    border: "border-blue-500/25",
-    accent: "text-blue-400",
-    defaultTitle: "Note",
-  },
-  warning: {
-    border: "border-yellow-500/25",
-    accent: "text-yellow-400",
-    defaultTitle: "Warning",
-  },
-  danger: {
-    border: "border-red-500/25",
-    accent: "text-red-400",
-    defaultTitle: "Danger",
-  },
-  tip: {
-    border: "border-emerald-500/25",
-    accent: "text-emerald-400",
-    defaultTitle: "Tip",
-  },
-};
-
-const c = config[type]!;
-const displayTitle = title ?? c.defaultTitle;
+const labels = { info: "Note", warning: "Warning", danger: "Danger", tip: "Tip" };
 ---
-
-<aside
-  class:list={["not-prose border-l-2 pl-4 py-1 my-8", c.border]}
->
-  <p class:list={["text-sm font-medium mb-1.5 tracking-wide uppercase", c.accent]}>
-    {displayTitle}
-  </p>
-  <div class="text-base text-zinc-300 leading-relaxed [&>p]:m-0">
-    <slot />
-  </div>
+<aside class="not-prose callout" data-type={type}>
+  <p class="micro">{title ?? labels[type]}</p>
+  <slot />
 </aside>
+
+<style>
+  .callout {
+    --accent: var(--blue);
+    margin-block: 2rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .callout[data-type="warning"] { --accent: var(--warning); }
+  .callout[data-type="danger"] { --accent: var(--danger); }
+  .callout[data-type="tip"] { --accent: var(--tip); }
+  .micro { color: var(--accent); margin-bottom: .6rem; font-weight: 650; }
+  .callout :global(a) { text-decoration: underline; }
+  .callout :global(p + p:not(:nth-child(2))) { margin-top: .8rem; }
+</style>

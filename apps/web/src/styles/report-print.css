@@ -1,0 +1,53 @@
+@media screen {
+  .print-url { display: none; }
+}
+
+@media print {
+  @page { margin: 18mm 17mm; }
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --paper: white;
+    --ink: #111;
+    --body-text: #171717;
+    --blue: #143baa;
+    --tip: #06513a;
+    --secondary: #333;
+    --rule: #bbb;
+    --rule-strong: #666;
+    --divider: #666;
+    --wash: #f3f3f3;
+    --code-inline: transparent;
+    --code-paper: white;
+    --code-border: #bbb;
+    scrollbar-gutter: auto;
+  }
+  body, .reading, .reading .reading-grid, .reading .headline { display: block; min-height: auto; width: auto; max-width: none; padding: 0; }
+  .mast, .site-footer, .skip, dialog, #progress-bar, .resume,
+  .reading .reading-grid > aside, .article-body > [data-pagefind-ignore],
+  .reading button, .reading .summary-row a, .reading .section-link, .headline img { display: none !important; }
+  .reading > header { padding: 0 0 12pt; }
+  .reading .summary-row .platform { margin-left: 0; }
+  .reading .headline .display { font-size: 30pt; }
+  .reading .lead { font-size: 12pt; }
+  .reading .byline { margin-block: 10pt 4pt; }
+  .reading .print-url { display: block; font: 8pt var(--font-mono); color: var(--secondary); }
+  .reading .reading-grid { padding-top: 12pt; }
+  .reading .prose { font-size: 10.5pt; line-height: 1.48; }
+  .prose :is(h2,h3,h4) { break-after: avoid; margin-top: 1.3em; }
+  .prose :is(p,li) { orphans: 3; widows: 3; }
+  .prose :is(img,figure,pre,tr,.timeline,.timeline li,.callout) { break-inside: avoid; }
+  .prose img { max-height: 60vh; object-fit: contain; }
+  .prose :is(figure,.timeline,.callout) { margin-block: 12pt; }
+  .reading .prose :is(pre,table) { overflow: visible !important; }
+  .reading .prose pre, .reading .prose pre:not(.not-prose *) {
+    padding: 8pt; font-size: 8.5pt; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  :root[data-theme] .reading .prose .astro-code,
+  :root[data-theme] .reading .prose .astro-code span { color: #141412 !important; }
+  .reading .prose table { display: table; table-layout: fixed; }
+  .prose .timeline li:not(:last-child) { padding-bottom: 12pt; }
+  .prose .timeline, .prose .reading-example .chart { print-color-adjust: exact; }
+  .prose .reading-example .switch { display: none; }
+  .prose .reading-example p { display: block !important; font-size: 10pt; }
+  .prose .reading-example .visit { transform: none !important; }
+}

@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  level: CollectionEntry<"writeups">["data"]["severity"];
+}
+const { level } = Astro.props;
+---
+<span class="micro level" style={`--marker: var(--severity-${level})`}>{level}</span>
+<style>
+  .level { display: inline-flex; gap: .55rem; align-items: center; }
+  .level::before { content:""; width: .68rem; height: .68rem; background: var(--marker); }
+</style>

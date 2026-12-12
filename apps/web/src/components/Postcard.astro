@@ -1,0 +1,164 @@
+---
+import { Icon } from "astro-icon/components";
+import Signature from "./Signature.astro";
+import Servus from "./Servus.astro";
+import { city } from "../lib/location";
+import ViennaMark from "./ViennaMark.astro";
+import Vienna from "./Vienna.astro";
+---
+
+<button class="hello" aria-label={`A postcard from ${city}`} aria-controls="postcard" aria-haspopup="dialog">
+  <ViennaMark />
+</button>
+
+<dialog id="postcard" aria-label={`A postcard from ${city}`}>
+  <div class="card">
+    <div class="front">
+      <Vienna />
+      <div class="place">
+        <p class="display">{city}</p>
+        <p class="micro">Austria &nbsp; / &nbsp; <time></time></p>
+      </div>
+    </div>
+    <div class="back" aria-hidden="true">
+      <div class="note">
+        <Servus />
+        <p>That’s “hi” here in Austria. My first portfolio was a terminal. The next was a whole operating system.</p>
+        <p>I was going to keep this one simple. Then I built a Ferris wheel.</p>
+        <div class="signature"><Signature /></div>
+      </div>
+      <div class="address">
+        <div class="stamp" aria-hidden="true">
+          <img src="/specimens/beetle-192.webp" alt="" width="58" height="87" loading="lazy" />
+          <span>AT</span>
+        </div>
+        <div class="mark micro"><span>{city}</span><time></time><span>Austria</span></div>
+        <p>P.S. Try typing <b>help</b> in Search. A little of that first site survived.</p>
+      </div>
+    </div>
+  </div>
+  <div class="controls micro">
+    <button class="flip"><Icon name="lucide:rotate-3d" size={18} /> Flip card</button>
+    <form method="dialog"><button>Close <Icon name="lucide:x" size={18} /></button></form>
+  </div>
+</dialog>
+
+<style>
+  .hello {
+    display: none; position: absolute; z-index: 2; top: -1rem; left: 1%; width: 5rem;
+    color: var(--blue); rotate: -4deg;
+    transition: rotate .25s, scale .25s;
+  }
+  .hello:hover { rotate: -9deg; scale: 1.05; }
+  .hello :global(svg) { width: 100%; overflow: visible; }
+  @media(max-width: 1020px) { .hello { display: block; } }
+  @media(max-width: 640px) {
+    .hello { top: .4rem; left: auto; right: 0; width: clamp(4rem, 16vw, 6rem); }
+  }
+  dialog {
+    position: fixed; inset: 0; margin: auto;
+    width: min(94vw, 47rem, max(28rem, 119svh)); max-width: none; max-height: 100svh;
+    padding: .75rem; background: none; border: 0; color: #faf4df;
+    /* The near edge swings past the dialog during a flip. */
+    perspective: 1300px; overflow: visible;
+  }
+  @media (max-height: 28rem) {
+    dialog { overflow: hidden auto; }
+  }
+  dialog::backdrop { background: rgb(5 8 19 / 78%); backdrop-filter: blur(6px); }
+  .card {
+    container-type: inline-size; display: grid; cursor: pointer;
+    transform-style: preserve-3d; transform: rotate(-1.6deg);
+    transition: transform .68s cubic-bezier(.25,.82,.24,1);
+  }
+  .card.flipped { transform: rotate(1.3deg) rotateY(180deg); }
+  .front, .back {
+    grid-area: 1/1; position: relative; backface-visibility: hidden;
+    background: #faf4df; box-shadow: 0 8px 18px #0004, inset 0 0 2px #94754480;
+  }
+  .front { border: 1.7cqw solid #faf4df; min-height: 64cqw; }
+  .place { position: absolute; left: 4%; top: 3.8%; color: #fff7da; text-shadow: 1px 2px #11296d55; }
+  .place .display { font-size: 9.2cqw; letter-spacing: .01em; }
+  .place .micro { margin-top: .5cqw; font-size: max(.6rem, 1.75cqw); letter-spacing: .09em; }
+  .back {
+    transform: rotateY(180deg); color: #193aa3; padding: 5.5cqw;
+    display: grid; grid-template-columns: 58% 1fr;
+    font-weight: 490; font-size: max(.95rem, 3cqw); line-height: 1.4;
+    background: linear-gradient(110deg, #fffbea, #f8eed5);
+  }
+  .note { padding-right: 5cqw; align-self: center; }
+  .note > :global(svg) { width: 24cqw; }
+  .note p { margin: 2.5cqw 0; }
+  .note .signature { width: 17cqw; margin-left: auto; margin-right: 4cqw; rotate: -4deg; }
+  .address {
+    position: relative; border-left: 1px solid #1631775c; display: flex;
+    flex-direction: column; justify-content: end; padding-left: 5cqw;
+  }
+  .address p {
+    font: 500 max(.76rem, 2.1cqw)/1.85 var(--font-mono);
+    background: repeating-linear-gradient(transparent 0 calc(1.85em - 1px), #193aa350 0 1.85em);
+  }
+  .stamp {
+    position: absolute; right: 0; top: 0; width: 13cqw; height: 16cqw; rotate: 6deg;
+    color: #fff; background: #80aeef; border: .65cqw solid #153fba; outline: .6cqw dashed #153fba;
+  }
+  .stamp img { width: 78%; margin: auto; rotate: 28deg; }
+  .stamp span { position: absolute; left: .45cqw; bottom: .1cqw; font: bold 1.8cqw var(--font-mono); }
+  .mark {
+    position: absolute; top: 5cqw; right: 9cqw; width: 19cqw; height: 19cqw;
+    border-radius: 50%; border: .32cqw solid; outline: .17cqw solid; outline-offset: -.96cqw;
+    color: #071936b8; rotate: -13deg; font-size: 1.8cqw;
+    display: grid; align-content: center; text-align: center; gap: .75cqw;
+  }
+  .mark time { border-block: 1px solid; padding-block: .2cqw; }
+  .controls, .controls button { display: flex; align-items: center; gap: .6rem; }
+  .controls { justify-content: space-between; margin-top: 1rem; }
+  .controls button { text-transform: uppercase; padding: .8rem 0; }
+  .controls button:hover { color: white; text-decoration: underline; text-underline-offset: .3em; }
+  .controls button:focus-visible { outline-color: currentColor; }
+  @container (max-width: 27rem) {
+    .back { display: block; padding: 6cqw; }
+    .note { padding: 0; }
+    .note > :global(svg:first-child) { width: 29cqw; margin: 1cqw 0 9cqw; }
+    .note .signature { width: 22cqw; }
+    .address { position: static; border: 0; padding: 0; margin-top: 4cqw; }
+    .stamp { top: 5cqw; right: 6cqw; }
+    .mark { top: 4cqw; right: 16cqw; }
+    .front { min-height: 84cqw; }
+    .place { top: 6%; left: 6%; }
+    .place .display { font-size: 17cqw; }
+    .place .micro { margin-top: 1.8cqw; font-size: 3cqw; }
+  }
+</style>
+
+<script>
+  import { timeZone } from "../lib/location";
+  const postcard = document.querySelector<HTMLDialogElement>("#postcard")!;
+  const card = postcard.querySelector<HTMLElement>(".card")!;
+  const front = card.querySelector<HTMLElement>(".front")!;
+  const back = card.querySelector<HTMLElement>(".back")!;
+
+  function flip() {
+    const flipped = card.classList.toggle("flipped");
+    front.setAttribute("aria-hidden", String(flipped));
+    back.setAttribute("aria-hidden", String(!flipped));
+  }
+
+  function openPostcard() {
+    const now = new Date();
+    const clock = now.toLocaleTimeString("en-GB", { timeZone, timeStyle: "short" });
+    const hour = Number(clock.split(":")[0]);
+    front.dataset.sky = hour < 6 || hour >= 20 ? "night" : hour < 8 || hour >= 17 ? "dusk" : "day";
+    front.querySelector("time")!.textContent = clock;
+    back.querySelector("time")!.textContent = now.toLocaleDateString("de-AT", {
+      timeZone, day: "2-digit", month: "2-digit", year: "numeric",
+    });
+    if (card.classList.contains("flipped")) flip();
+    postcard.showModal();
+  }
+
+  document.querySelectorAll('[aria-controls="postcard"]').forEach(button => button.addEventListener("click", openPostcard));
+  card.addEventListener("click", flip);
+  postcard.querySelector(".flip")!.addEventListener("click", flip);
+  postcard.addEventListener("click", event => { if (event.target === postcard) postcard.close(); });
+</script>

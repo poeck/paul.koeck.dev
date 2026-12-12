@@ -1,11 +1,10 @@
 ---
 import Writeup from "../../layouts/Writeup.astro";
-import { getCollection, render } from "astro:content";
+import { publishedWriteups } from "../../lib/content";
+import { render } from "astro:content";
 
 export async function getStaticPaths() {
-  const writeups = (await getCollection("writeups"))
-    .filter((w) => w.data.published)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const writeups = await publishedWriteups();
 
   return writeups.map((entry, i) => ({
     params: { slug: entry.id },

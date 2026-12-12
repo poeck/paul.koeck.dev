@@ -1,26 +1,53 @@
 ---
-interface Props {
-  events: Array<{
-    date: string;
-    title: string;
-  }>;
-}
+import { elapsed, timestamp } from "../lib/timeline";
+import { formatDate } from "../lib/content";
 
+interface Props {
+  events: Array<{ date: string; title: string }>;
+}
 const { events } = Astro.props;
 ---
-
-<div class="not-prose my-8">
-  <ol class="relative ml-3 border-l border-zinc-800/60">
-    {
-      events.map((event, i) => (
-        <li class:list={["ml-6", i < events.length - 1 ? "pb-6" : ""]}>
-          <span class="absolute -left-[5px] mt-1.5 size-2.5 rounded-full border-2 border-zinc-700 bg-zinc-900 shadow-[0_0_6px_rgba(113,113,122,0.15)]" />
-          <time class="text-sm font-mono text-zinc-500 leading-none">
-            {event.date}
+<ol class="not-prose timeline" aria-label="Timeline">
+  {events.map(({ date, title }, i) => {
+    const since = i > 0 && elapsed(events[i - 1].date, date);
+    const valid = Number.isFinite(timestamp(date));
+    return (
+      <li>
+        <div class="when">
+          <time class="micro" datetime={valid ? date : undefined}>
+            {valid && date.length === 10 ? formatDate(new Date(date)) : date}
           </time>
-          <p class="text-base text-zinc-300 mt-1">{event.title}</p>
-        </li>
-      ))
-    }
-  </ol>
-</div>
+          {since && <span class="elapsed">{since}</span>}
+        </div>
+        <p>{title}</p>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .timeline { margin-block: 2rem; padding-left: .1rem; }
+  li { position: relative; padding-left: 2.15rem; }
+  li:not(:last-child) { padding-bottom: 2.15rem; }
+  li:not(:last-child)::before {
+    content: ""; position: absolute; width: 2px; left: 7px;
+    top: .7rem; bottom: -.7rem; background: var(--blue);
+  }
+  li::after {
+    content: ""; position: absolute; left: 0; top: calc(.7rem - 8px);
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--blue); background: var(--paper);
+  }
+  li:first-child::after, li:last-child::after { background: var(--blue); }
+  li:last-child::after { box-shadow: inset 0 0 0 2px var(--paper); }
+  .when { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; }
+  time { color: var(--blue); font-size: .82rem; font-weight: 630; line-height: 1.4rem; }
+  .elapsed { color: var(--secondary); font: 450 .78rem/1.5 var(--font-mono); }
+  p { color: var(--ink); margin-top: .25rem; font-size: 1em; line-height: 1.5; font-weight: 470; }
+  @media(max-width: 580px) {
+    li { padding-left: 1.65rem; }
+    li:not(:last-child) { padding-bottom: 1.5rem; }
+    .when { column-gap: .7rem; }
+    time, .elapsed { font-size: .74rem; }
+  }
+</style>

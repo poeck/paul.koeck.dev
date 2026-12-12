@@ -1,0 +1,97 @@
+---
+import { beetle } from "../lib/specimens";
+const sizes = "(max-width: 640px) 44vw, 21.5vw";
+---
+<button class="bug" aria-label="Move the beetle">
+  <img src="/specimens/beetle.webp" srcset={beetle} sizes={sizes} alt="" draggable="false" width="1024" height="1536" fetchpriority="high" />
+</button>
+<button class="egg" aria-label="Hatch the egg">
+  <svg viewBox="0 0 80 120" aria-hidden="true">
+    <defs>
+      <image id="egg-shell" href="/specimens/egg.webp" width="80" height="120" />
+      <clipPath id="top-shell"><path d="M0 0H80V57L64 65L50 53L39 67L26 57L14 64L0 51Z"/></clipPath>
+      <clipPath id="bottom-shell"><path d="M0 120H80V57L64 65L50 53L39 67L26 57L14 64L0 51Z"/></clipPath>
+    </defs>
+    <use href="#egg-shell" clip-path="url(#top-shell)" />
+    <use href="#egg-shell" clip-path="url(#bottom-shell)" />
+  </svg>
+  <img src="/specimens/beetle.webp" srcset={beetle} sizes={sizes} alt="" draggable="false" width="1024" height="1536" />
+</button>
+
+<style>
+  button {
+    position: absolute; translate: -50% -50%; touch-action: none;
+    cursor: grab; filter: drop-shadow(7px 15px 7px #00000036) drop-shadow(4px 5px 2px #00000030);
+    transition: left .65s cubic-bezier(.22,1,.36,1), top .65s cubic-bezier(.22,1,.36,1), rotate .6s, filter .3s;
+  }
+  img { width: 100%; user-select: none; }
+  .bug {
+    --edge: 15%; --start: 46.5%; --rest: 46%;
+    z-index: 1; width: 21.5vw; rotate: 24deg;
+    left: clamp(var(--edge), var(--x, var(--start)), 100% - var(--edge));
+    top: clamp(32%, var(--y, var(--rest)), 64%);
+  }
+  .bug.moved { --start: 25%; }
+  .bug:is(:hover, :focus-visible) { rotate: 16deg; filter: drop-shadow(9px 23px 10px #00000042); }
+  .bug:not(.moved) + .egg:not(.hatched) { display: none; }
+  .egg {
+    --nest: 45.5%; width: clamp(44px, 5.3vw, 105px);
+    left: clamp(10%, var(--x, var(--nest)), 90%); top: clamp(24%, var(--y, 55%), 75%);
+    rotate: -13deg; filter: drop-shadow(4px 8px 5px #0004) drop-shadow(1px 3px 2px #0003);
+  }
+  .egg:not(.hatched) { cursor: pointer; }
+  .egg:is(:hover,:focus-visible) { rotate: 6deg; }
+  .egg svg { position: absolute; inset: 0; width: 100%; height: 100%; scale: .8; overflow: visible; pointer-events: none; }
+  .egg img { visibility: hidden; }
+  .egg.hatched { z-index: 2; }
+  .egg.hatched img { visibility: visible; animation: hatch .6s ease-out; }
+  .egg.hatched use { transform-origin: center; animation: crack .5s ease-out forwards; }
+  .egg.hatched use:last-child { --split: 1; }
+  .egg.moved { --nest: 25%; rotate: -60deg; }
+  .dragging { transition: none; cursor: grabbing; }
+  @keyframes crack {
+    to { transform: translateY(calc(50% * var(--split, -1))) rotate(28deg); opacity: 0; }
+  }
+  @keyframes hatch {
+    from { transform: scale(.2); }
+    65% { transform: scale(1.13) rotate(-12deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .egg.hatched svg { display: none; } }
+  @media(max-width: 640px) {
+    .bug { --edge: 34%; --start: 56%; --rest: 45%; width: 44vw; }
+    :global(.nameplate.corrected) ~ .bug {
+      --edge: 30%; --start: 70%; --rest: 42%; rotate: -10deg;
+    }
+    :global(.nameplate.corrected) ~ .bug.moved { --rest: 50%; }
+    .bug.moved { --start: 34%; --rest: 49%; }
+    .egg { --nest: 71%; width: max(44px, 12vw); z-index: 2; }
+    .egg.left { --nest: 29%; }
+    :global(.nameplate.corrected) ~ .egg:not(.moved) { --nest: 26%; --y: 36%; }
+    .egg.moved { --nest: 21%; }
+    .egg.left.moved { --nest: 79%; }
+  }
+</style>
+<script>
+  import { makeMovable } from "../lib/movable";
+
+  const bug = document.querySelector<HTMLButtonElement>(".bug")!;
+  const egg = document.querySelector<HTMLButtonElement>(".egg")!;
+  // Return to the perch for this spelling so a previous drag can't cover the Ö.
+  document.querySelector(".spelling")!.addEventListener("click", () => {
+    bug.style.removeProperty("--x");
+    bug.style.removeProperty("--y");
+    egg.classList.remove("left");
+  });
+  // On the stacked wordmark there is only room for the egg on the opposite side.
+  makeMovable(bug, x => {
+    if (!egg.classList.contains("hatched")) egg.classList.toggle("left", x > .5);
+  });
+  bug.addEventListener("click", () => {
+    if (!bug.classList.contains("moved") && !egg.classList.contains("hatched")) egg.classList.remove("left");
+  });
+  egg.addEventListener("click", () => {
+    egg.classList.add("hatched");
+    egg.setAttribute("aria-label", "Move the little beetle");
+    makeMovable(egg);
+  }, { once: true });
+</script>

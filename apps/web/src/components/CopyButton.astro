@@ -14,14 +14,13 @@
     svg.setAttribute("stroke", "currentColor");
     svg.setAttribute("stroke-width", "1.5");
     // These SVG shapes are hardcoded constants, not user input
-    svg.append(
-      ...new DOMParser()
-        .parseFromString(
-          `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`,
-          "image/svg+xml",
-        )
-        .documentElement.childNodes,
+    const shapes = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`,
+      "image/svg+xml",
     );
+    for (const shape of Array.from(shapes.documentElement.children)) {
+      svg.appendChild(shape);
+    }
     return svg;
   }
 
@@ -30,7 +29,7 @@
   }
 
   function init() {
-    document.querySelectorAll("pre").forEach((pre) => {
+    document.querySelectorAll(".prose pre").forEach((pre) => {
       if (pre.parentElement?.classList.contains("code-wrapper")) return;
 
       const wrapper = document.createElement("div");
@@ -41,8 +40,6 @@
       const btn = document.createElement("button");
       btn.setAttribute("data-copy-btn", "");
       btn.setAttribute("aria-label", "Copy code");
-      btn.className =
-        "absolute top-2.5 right-2.5 z-10 p-1.5 rounded-md text-zinc-600 hover:text-zinc-400 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer";
       setIcon(btn, COPY_ICON);
 
       btn.addEventListener("click", async () => {
@@ -50,10 +47,10 @@
         if (!code) return;
         await navigator.clipboard.writeText(code.textContent ?? "");
         setIcon(btn, CHECK_ICON);
-        btn.classList.add("!text-emerald-500");
+        btn.classList.add("copied");
         setTimeout(() => {
           setIcon(btn, COPY_ICON);
-          btn.classList.remove("!text-emerald-500");
+          btn.classList.remove("copied");
         }, 1500);
       });
 

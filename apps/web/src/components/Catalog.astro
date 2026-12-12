@@ -1,0 +1,76 @@
+---
+import { Icon } from "astro-icon/components";
+import type { CollectionEntry } from "astro:content";
+import { formatDate, two } from "../lib/content";
+import Severity from "./Severity.astro";
+
+interface Props {
+  writeups?: CollectionEntry<"writeups">[];
+  projects?: CollectionEntry<"projects">[];
+  expanded?: boolean;
+  nested?: boolean;
+}
+const { writeups, projects, expanded, nested } = Astro.props;
+const Heading = nested ? "h3" : "h2";
+---
+
+{writeups?.length === 0 && <p class="py-8">No writeups yet.</p>}
+{writeups?.map(({ id, data }, i) => (
+  <a class:list={["item group", { expanded }]} href={`/writeups/${id}`}>
+    <span class="index micro">{two(i+1)}</span>
+    <div class="copy">
+      <Heading class="name">{data.title}</Heading>
+      {expanded && <p>{data.summary}</p>}
+    </div>
+    <span class="platform">
+      {data.platform === "Discord" && <Icon name="simple-icons:discord" size={21}/>}
+      {data.platform}
+    </span>
+    <Severity level={data.severity} />
+    <time class="micro" datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+    <Icon name="lucide:arrow-up-right" size={28} class="launch"/>
+  </a>
+))}
+{projects?.map(({ id, data }) => (
+  <a class="item project group" href={`/projects/${id}`} data-year={data.year}>
+    <span class="micro year">{data.year && <time datetime={String(data.year)}>{data.year}</time>}</span>
+    <Heading class="name">{data.name}</Heading>
+    <span class="description">{data.description}</span>
+    <Icon name="lucide:arrow-up-right" size={28} class="launch"/>
+  </a>
+))}
+
+<style>
+  .item {
+    display: grid; grid-template-columns: 3.5% minmax(0, 1fr) 12% max(9%, 6rem) 12% auto;
+    align-items: center; gap: .75vw; padding: clamp(1.4rem, 2.15vw, 2.8rem) 0; border-bottom: 1px solid var(--rule);
+  }
+  .name { font-size: clamp(1.2rem, 1.85vw, 2rem); line-height: 1.15; font-weight: 560; letter-spacing: -.04em; }
+  .item:hover .name { transform: translateX(5px); }
+  .name, .launch { transition: transform .18s; }
+  .item:hover .launch { transform: translate(2px,-3px); }
+  .platform { display: flex; align-items: center; gap: .55rem; overflow-wrap: anywhere; }
+  .platform svg { flex: none; }
+  .expanded p { color: var(--secondary); font-weight: 430; font-size: clamp(.95rem, 1.2vw, 1.15rem); line-height: 1.6; margin-top: .8rem; max-width: 58ch; margin-right: 1rem; letter-spacing: -.012em; }
+  .project { grid-template-columns: max(4%, 3rem) 27% 1fr auto; padding-block: clamp(.85rem, 1.15vw, 1.5rem); }
+  .year { color: var(--blue); }
+  .project .name { font-size: clamp(1.05rem, 1.32vw, 1.5rem); }
+  .project .launch { width: 21px; }
+  .description { font-weight: 440; color: var(--secondary); }
+  @media(max-width: 900px) {
+    .platform { display: none; }
+    .item:not(.project) { grid-template-columns: 4% 1fr 5.2rem 16% auto; }
+  }
+  @media(max-width: 640px) {
+    .index { display: none; }
+    .item:not(.project), .item.project { grid-template-columns: auto 1fr auto; gap: .85rem 1rem; }
+    .item.project { grid-template-columns: 1fr auto auto; gap: .35rem .7rem; }
+    .project .name { grid-area: 1 / 1; }
+    .year { grid-area: 1 / 2; }
+    .copy, .description { grid-column: 1/3; }
+    .description { font-size: .925rem; }
+    .expanded p { margin-right: 0; }
+    .launch { grid-column: 3; grid-row: 1/3; width: 22px; }
+    .expanded .launch { grid-row: 1; align-self: start; }
+  }
+</style>

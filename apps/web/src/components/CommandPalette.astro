@@ -1,377 +1,262 @@
 ---
-import { getCollection } from "astro:content";
-
-const writeups = (await getCollection("writeups"))
-  .filter((w) => w.data.published)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+import { Icon } from "astro-icon/components";
+import { orderedProjects, publishedWriteups } from "../lib/content";
+import { mainPages } from "../lib/navigation";
+import Terminal from "./Terminal.astro";
 
 const items = [
   { title: "Home", href: "/", section: "Pages" },
-  { title: "Writeups", href: "/writeups", section: "Pages" },
-  { title: "Projects", href: "/projects", section: "Pages" },
-  { title: "About", href: "/about", section: "Pages" },
-  ...writeups.map((w) => ({
-    title: w.data.title,
-    href: `/writeups/${w.id}`,
+  ...mainPages.map(page => ({ ...page, section: "Pages" })),
+  ...(await publishedWriteups()).map(({ id, data }) => ({
+    title: data.title,
+    href: `/writeups/${id}`,
     section: "Writeups",
-    severity: w.data.severity,
-    platform: w.data.platform,
+    severity: data.severity,
+    meta: data.platform,
+    keywords: [data.cve, data.ghsa, ...data.tags].join(" "),
+  })),
+  ...(await orderedProjects()).map(({ id, data }) => ({
+    title: data.name,
+    href: `/projects/${id}`,
+    section: "Projects",
+    meta: data.url ? new URL(data.url).hostname : "Past project",
   })),
 ];
 ---
 
-<script id="cp-data" type="application/json" set:html={JSON.stringify(items)} />
-
-<div
-  id="command-palette"
-  class="hidden fixed inset-0 z-50"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Command palette"
-  transition:persist="command-palette"
->
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" id="cp-backdrop"
-  ></div>
-  <div class="relative max-w-lg mx-auto mt-[20vh] px-4">
-    <div
-      class="bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl overflow-hidden"
-    >
-      <div class="flex items-center gap-3 border-b border-zinc-800 px-4">
-        <svg
-          class="size-4 text-zinc-500 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"></path>
-        </svg>
-        <input
-          id="cp-input"
-          type="text"
-          placeholder="Search writeups…"
-          aria-label="Search writeups"
-          class="w-full bg-transparent py-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none"
-          autocomplete="off"
-        />
-        <kbd
-          class="text-[10px] font-mono text-zinc-500 border border-zinc-800 rounded px-1.5 py-0.5 shrink-0"
-          >esc</kbd
-        >
-      </div>
-      <div id="cp-results" role="listbox" aria-label="Search results" class="overflow-y-auto max-h-72 py-2"></div>
-      <div
-        id="cp-empty"
-        class="hidden px-4 py-8 text-center text-sm text-zinc-500"
-      >
-        No results found.
-      </div>
-      <div
-        class="border-t border-zinc-800 px-4 py-2.5 flex items-center gap-4 text-[11px] text-zinc-500"
-      >
-        <span class="flex items-center gap-1"
-          ><kbd
-            class="font-mono border border-zinc-800 rounded px-1 py-px text-zinc-500"
-            >&uarr;&darr;</kbd
-          ><span class="text-zinc-700">/</span><kbd
-            class="font-mono border border-zinc-800 rounded px-1 py-px text-zinc-500"
-            >^j ^k</kbd
-          > navigate</span
-        >
-        <span class="flex items-center gap-1"
-          ><kbd
-            class="font-mono border border-zinc-800 rounded px-1 py-px text-zinc-500"
-            >&crarr;</kbd
-          > open</span
-        >
-        <span class="flex items-center gap-1"
-          ><kbd
-            class="font-mono border border-zinc-800 rounded px-1 py-px text-zinc-500"
-            >esc</kbd
-          > close</span
-        >
-        <span class="hidden sm:flex items-center gap-1 ml-auto"
-          ><kbd
-            class="font-mono border border-zinc-800 rounded px-1 py-px text-zinc-500"
-            >/</kbd
-          > from anywhere</span
-        >
-      </div>
-    </div>
+<dialog id="command-palette" aria-label="Site search" data-items={JSON.stringify(items)}>
+  <div class="field">
+    <Icon name="lucide:search" size={22} />
+    <input id="cp-input" type="search" role="combobox" aria-expanded="true" aria-controls="cp-results"
+      placeholder="Search reports and projects" aria-label="Search reports and projects" autocomplete="off" autofocus />
+    <button class="micro" aria-label="Close search">Esc</button>
   </div>
-</div>
+  <div id="cp-results" role="listbox" aria-label="Search results"></div>
+  <p id="cp-empty" hidden>No results found.</p>
+  <div class="help micro">
+    <span>↑ ↓ Navigate</span><span>↵ Open</span><span class="esc">Esc Close</span>
+    <button class="hint" type="button" aria-label="Try searching for help">
+      <Icon name="lucide:terminal" size={16} aria-hidden="true" /> Try <kbd>help</kbd>
+    </button>
+  </div>
+</dialog>
+<Terminal />
+
+<style>
+  dialog {
+    position: fixed; inset: 12svh 0 auto; margin: auto;
+    width: min(94vw, 660px); max-height: 78svh; padding: 0;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--divider);
+    box-shadow: .45rem .45rem var(--rule-strong);
+  }
+  dialog::backdrop { background: #14141275; backdrop-filter: blur(4px); }
+  .field, .help { display: flex; align-items: center; gap: 1.15rem; padding: 1rem 1.35rem; }
+  .field { border-bottom: 2px solid var(--divider); }
+  input { flex: 1; min-width: 0; font-size: clamp(1rem, 3vw, 1.4rem); outline: none; }
+  input::placeholder { color: var(--secondary); }
+  .field button { border: 1px solid var(--divider); padding: .3rem .5rem; }
+  .help { border-top: 1px solid var(--rule-strong); }
+  .hint {
+    display: flex; align-items: center; gap: .45rem; color: var(--secondary);
+    padding-block: .6rem; margin-block: -.6rem; margin-left: auto;
+  }
+  .hint kbd { color: var(--blue); text-transform: lowercase; font-size: 1.15em; }
+  .hint:hover, .hint:focus-visible { color: var(--blue); }
+  .hint:hover kbd { text-decoration: underline; text-underline-offset: .2em; }
+  dialog:has(input:not(:placeholder-shown)) .hint { display: none; }
+  #cp-results { max-height: 53svh; padding-bottom: .7rem; overflow-y: auto; overscroll-behavior: contain; }
+  #cp-empty { padding: 2rem 1.35rem; text-align: center; }
+  #cp-results :global(.micro) { margin: 1.25rem 1.35rem .4rem; color: var(--secondary); }
+  #cp-results :global(.cp-item) { display: flex; gap: .75rem; align-items: center; padding: .75rem 1.35rem; line-height: 1.4; }
+  #cp-results :global(.cp-item[aria-selected="true"]) { color: white; background: var(--blue-fill); }
+  #cp-results :global(.cp-item:hover) { text-decoration: underline; text-underline-offset: .2em; }
+  #cp-results :global(small) { margin-left: auto; flex: none; font: .7rem var(--font-mono); text-transform: uppercase; }
+  #cp-results :global(i) { flex: none; width: .68rem; height: .68rem; }
+  @media(max-width: 520px) {
+    dialog { top: 5svh; }
+    .help, .field { padding: .95rem .8rem; gap: .6rem; }
+    .help { justify-content: space-between; }
+    dialog:has(input:placeholder-shown) .esc { display: none; }
+    .hint { margin-left: 0; gap: .3rem; }
+    #cp-results :global(.cp-item) { padding: .75rem .85rem; }
+    #cp-results :global(small) { display: none; }
+  }
+</style>
 
 <script>
-  const severityColors: Record<string, string> = {
-    critical: "#dc2626",
-    high: "#ea580c",
-    medium: "#ca8a04",
-    low: "#2563eb",
-    info: "#6b7280",
-  };
-
   interface Item {
     title: string;
     href: string;
     section: string;
+    meta?: string;
+    keywords?: string;
     severity?: string;
-    platform?: string;
-    excerpt?: string;
+    terminal?: boolean;
+  }
+  interface Pagefind {
+    init(): Promise<void>;
+    search(query: string): Promise<{ results: Array<{ data(): Promise<{ url: string }> }> }>;
   }
 
-  let items: Item[] = [];
-  let activeIndex = 0;
-  let filteredItems: Item[] = [];
-  let pagefind: any = null;
-  let searchDebounce: ReturnType<typeof setTimeout> | null = null;
+  const dialog = document.querySelector<HTMLDialogElement>("#command-palette")!;
+  const input = dialog.querySelector("input")!;
+  const results = document.getElementById("cp-results")!;
+  const empty = document.getElementById("cp-empty")!;
+  const items: Item[] = JSON.parse(dialog.dataset.items!);
+  const byURL = new Map(items.map(item => [item.href, item]));
+  let index: Promise<Pagefind | null> | undefined;
+  let active = 0;
+  let options: HTMLAnchorElement[] = [];
+  let debounce: ReturnType<typeof setTimeout>;
 
-  function loadItems(): Item[] {
-    if (items.length) return items;
-    const el = document.getElementById("cp-data");
-    if (el) items = JSON.parse(el.textContent || "[]");
-    return items;
-  }
-
-  async function loadPagefind() {
-    if (pagefind) return pagefind;
+  async function loadPagefind(): Promise<Pagefind | null> {
+    if (import.meta.env.DEV) return null;
     try {
       const path = "/pagefind/pagefind.js";
-      pagefind = await import(/* @vite-ignore */ path);
-      await pagefind.init();
+      const search: Pagefind = await import(/* @vite-ignore */ path);
+      await search.init();
+      return search;
     } catch {
-      pagefind = null;
+      return null;
     }
-    return pagefind;
   }
 
-  function getPalette() {
-    return document.getElementById("command-palette");
-  }
-
-  function isOpen() {
-    return !getPalette()?.classList.contains("hidden");
-  }
-
-  function open() {
-    const palette = getPalette();
-    if (!palette) return;
-    palette.classList.remove("hidden");
-    const input = document.getElementById("cp-input") as HTMLInputElement;
-    if (input) {
-      input.value = "";
-      input.focus();
+  function select(number: number) {
+    options[active]?.setAttribute("aria-selected", "false");
+    active = Math.max(0, Math.min(number, options.length - 1));
+    const option = options[active];
+    if (!option) {
+      input.removeAttribute("aria-activedescendant");
+      return;
     }
-    filteredItems = loadItems();
-    activeIndex = 0;
-    render(filteredItems);
-    loadPagefind();
-  }
-
-  function close() {
-    getPalette()?.classList.add("hidden");
-  }
-
-  function createEl(
-    tag: string,
-    className: string,
-    text?: string,
-  ): HTMLElement {
-    const el = document.createElement(tag);
-    el.className = className;
-    if (text) el.textContent = text;
-    return el;
+    option.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", option.id);
+    option.scrollIntoView({ block: "nearest" });
   }
 
   function render(list: Item[]) {
-    const results = document.getElementById("cp-results");
-    const empty = document.getElementById("cp-empty");
-    if (!results || !empty) return;
-
     results.replaceChildren();
-
-    if (list.length === 0) {
-      results.classList.add("hidden");
-      empty.classList.remove("hidden");
-      return;
-    }
-
-    results.classList.remove("hidden");
-    empty.classList.add("hidden");
-
-    let currentSection = "";
-
-    list.forEach((item, i) => {
-      if (item.section !== currentSection) {
-        currentSection = item.section;
-        results.appendChild(
-          createEl(
-            "div",
-            "px-4 pt-3 pb-1 text-[11px] font-medium text-zinc-500 uppercase tracking-widest",
-            currentSection,
-          ),
-        );
+    empty.hidden = list.length > 0;
+    results.hidden = !list.length;
+    let section = "";
+    options = list.map((item, i) => {
+      if (item.section !== section) {
+        section = item.section;
+        const label = document.createElement("div");
+        label.className = "micro";
+        label.textContent = section;
+        label.setAttribute("role", "presentation");
+        results.appendChild(label);
       }
-
-      const a = document.createElement("a");
-      a.href = item.href;
-      a.setAttribute("role", "option");
-      a.setAttribute("aria-selected", String(i === activeIndex));
-      a.dataset.index = String(i);
-      a.className = `cp-item flex flex-col gap-0.5 px-4 py-2.5 text-sm cursor-pointer ${
-        i === activeIndex
-          ? "bg-zinc-800/70 text-zinc-100"
-          : "text-zinc-400"
-      }`;
-
-      const top = createEl("div", "flex items-center gap-3");
-
+      const option = document.createElement("a");
+      option.className = "cp-item";
+      option.id = "cp-option-" + i;
+      option.href = item.href;
+      if (item.terminal) {
+        option.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          dialog.close();
+          document.querySelector<HTMLDialogElement>("#terminal")!.showModal();
+        });
+      }
+      option.setAttribute("role", "option");
+      option.tabIndex = -1;
       if (item.severity) {
-        const badge = createEl(
-          "span",
-          "text-[10px] font-medium uppercase tracking-wider",
-          item.severity,
-        );
-        badge.style.color = severityColors[item.severity] ?? "#6b7280";
-        top.appendChild(badge);
+        const marker = document.createElement("i");
+        marker.style.background = `var(--severity-${item.severity})`;
+        option.appendChild(marker);
       }
-
-      top.appendChild(createEl("span", "truncate", item.title));
-
-      if (item.platform) {
-        top.appendChild(
-          createEl("span", "ml-auto text-xs text-zinc-600 shrink-0", item.platform),
-        );
+      option.append(item.title);
+      if (item.meta) {
+        const meta = document.createElement("small");
+        meta.textContent = [item.meta, item.severity].filter(Boolean).join(" / ");
+        option.appendChild(meta);
       }
-
-      a.appendChild(top);
-
-      if (item.excerpt) {
-        const ex = createEl("div", "text-xs text-zinc-500 truncate");
-        ex.textContent = item.excerpt;
-        a.appendChild(ex);
-      }
-
-      results.appendChild(a);
+      results.appendChild(option);
+      return option;
     });
-
-    const active = results.querySelector(`[data-index="${activeIndex}"]`);
-    active?.scrollIntoView({ block: "nearest" });
+    select(0);
+    results.scrollTop = 0;
   }
 
-  async function searchWithPagefind(query: string) {
-    const pf = await loadPagefind();
-    if (!pf) {
-      // Fallback to basic filter
-      return loadItems().filter(
-        (p) =>
-          p.title.toLowerCase().includes(query) ||
-          (p.platform && p.platform.toLowerCase().includes(query)) ||
-          (p.severity && p.severity.includes(query)),
-      );
-    }
+  function openSearch() {
+    input.value = "";
+    input.placeholder = matchMedia("(max-width: 420px)").matches ? "Search the site" : input.getAttribute("aria-label")!;
+    dialog.showModal();
+    input.focus();
+    render(items);
+    index ??= loadPagefind();
+  }
 
-    const search = await pf.search(query);
-    const results: Item[] = [];
-
-    // Also filter static pages by title
-    const pageMatches = loadItems()
-      .filter((p) => p.section === "Pages")
-      .filter((p) => p.title.toLowerCase().includes(query));
-    if (pageMatches.length) results.push(...pageMatches);
-
-    // Add pagefind results
-    const pfResults = await Promise.all(
-      search.results.slice(0, 10).map((r: any) => r.data()),
+  input.addEventListener("input", () => {
+    clearTimeout(debounce);
+    const query = input.value.toLowerCase().trim();
+    const matches = items.filter(item =>
+      [item.title, item.meta, item.severity, item.keywords].join(" ").toLowerCase().includes(query),
     );
-
-    for (const r of pfResults) {
-      const url = new URL(r.url, window.location.origin);
-      // Skip if already in static results
-      if (results.some((item) => item.href === url.pathname)) continue;
-      results.push({
-        title: r.meta?.title ?? r.url,
-        href: url.pathname,
-        section: "Search Results",
-        excerpt: r.excerpt?.replace(/<\/?mark>/g, ""),
+    if (["help", ">", "terminal", "shell"].includes(query)) {
+      matches.unshift({
+        title: "Open my old terminal", section: "Commands", meta: "↵",
+        href: "/projects/terminal-portfolio", terminal: true,
       });
     }
+    render(matches);
+    if (!query) return;
 
-    return results;
-  }
-
-  // Keyboard shortcuts
-  document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-      e.preventDefault();
-      if (isOpen()) {
-        activeIndex = Math.max(activeIndex - 1, 0);
-        render(filteredItems);
-      } else {
-        open();
-      }
-      return;
-    }
-
-    if (!isOpen()) return;
-
-    if (e.key === "Escape") {
-      e.preventDefault();
-      close();
-    } else if ((e.ctrlKey && e.key === "j") || (e.ctrlKey && e.key === "n") || e.key === "ArrowDown") {
-      e.preventDefault();
-      activeIndex = Math.min(activeIndex + 1, filteredItems.length - 1);
-      render(filteredItems);
-    } else if ((e.ctrlKey && e.key === "p") || e.key === "ArrowUp") {
-      e.preventDefault();
-      activeIndex = Math.max(activeIndex - 1, 0);
-      render(filteredItems);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (filteredItems[activeIndex]) {
-        close();
-        window.location.href = filteredItems[activeIndex].href;
-      }
-    }
-  });
-
-  // Input filtering with pagefind
-  document.addEventListener("input", (e) => {
-    const target = e.target as HTMLElement;
-    if (target.id !== "cp-input") return;
-    const query = (target as HTMLInputElement).value.toLowerCase().trim();
-
-    if (searchDebounce) clearTimeout(searchDebounce);
-
-    if (!query) {
-      filteredItems = loadItems();
-      activeIndex = 0;
-      render(filteredItems);
-      return;
-    }
-
-    searchDebounce = setTimeout(async () => {
-      filteredItems = await searchWithPagefind(query);
-      activeIndex = 0;
-      render(filteredItems);
+    // Keep local title/metadata results usable while the full-text index loads.
+    debounce = setTimeout(async () => {
+      const pf = await index;
+      if (!pf) return;
+      try {
+        const { results } = await pf.search(query);
+        const pages = await Promise.all(results.slice(0, 12).map(result => result.data()));
+        if (!dialog.open || input.value.trim().toLowerCase() !== query) return;
+        const extra = new Set<Item>();
+        for (const { url } of pages) {
+          const item = byURL.get(new URL(url, location.origin).pathname.replace(/\/$/, ""));
+          if (item && !matches.includes(item)) extra.add(item);
+        }
+        if (extra.size) {
+          const selected = active;
+          render([...matches, ...Array.from(extra, item => ({ ...item, section: "In the text" }))]);
+          select(selected);
+        }
+      } catch { /* Title and tag matches remain available offline. */ }
     }, 100);
   });
 
-  // Backdrop, trigger, and result clicks via event delegation
-  document.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    if (target.id === "cp-backdrop") close();
-    if (target.closest("#cp-trigger")) {
-      e.preventDefault();
-      open();
-    }
-    // Close palette when clicking a result link
-    const resultLink = target.closest(".cp-item");
-    if (resultLink) close();
+  document.getElementById("cp-trigger")?.addEventListener("click", openSearch);
+  dialog.querySelector(".field button")!.addEventListener("click", () => dialog.close());
+  dialog.querySelector(".hint")!.addEventListener("click", () => {
+    input.value = "help";
+    input.dispatchEvent(new Event("input"));
+    input.focus();
   });
-
-  // Close palette on page navigation (View Transitions)
-  document.addEventListener("astro:before-preparation", close);
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog || (event.target as Element).closest("a")) dialog.close();
+  });
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+      if (document.querySelector("dialog[open]:not(#command-palette)")) return;
+      event.preventDefault();
+      if (dialog.open) select(active - 1);
+      else openSearch();
+      return;
+    }
+    if (!dialog.open || event.target !== input) return;
+    if (event.key === "ArrowDown" || (event.ctrlKey && ["j", "n"].includes(event.key))) {
+      event.preventDefault();
+      select(active + 1);
+    } else if (event.key === "ArrowUp" || (event.ctrlKey && event.key === "p")) {
+      event.preventDefault();
+      select(active - 1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      options[active]?.click();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
 </script>

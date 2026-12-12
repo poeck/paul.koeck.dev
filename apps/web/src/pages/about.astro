@@ -1,72 +1,112 @@
 ---
+import { cityLabel } from "../lib/location";
+import { beetle } from "../lib/specimens";
 import Base from "../layouts/Base.astro";
+import ProfileLinks from "../components/ProfileLinks.astro";
 import { Icon } from "astro-icon/components";
+import { social } from "../lib/identity";
 ---
-
 <Base
-  title="About | Paul Koeck"
+  title="About Paul Köck (Paul Koeck) | Security Researcher & Developer"
+  description={`I’m Paul Köck, also known as Paul Koeck or poeck. I build desktop and web apps, research web security, and write about my findings from ${cityLabel}.`}
 >
-  <div class="prose prose-invert prose-base max-w-none">
-    <h1 class="font-semibold">About</h1>
-
-    <p>
-      <img
-        src="/portrait.jpg"
-        alt="Paul Koeck"
-        width="448"
-        height="448"
-        decoding="async"
-        fetchpriority="high"
-        class="rounded-3xl size-48 object-cover float-left mr-6 mb-2 mt-0 not-prose"
-      />
-      Hi, I'm Paul. My last name is actually spelled <em>Köck</em>, but since
-      almost nobody outside the German-speaking world stands a chance at
-      pronouncing that, I go by Koeck online.
-    </p>
-    <p>
-      I'm based in Vorarlberg, the small westernmost corner of Austria wedged
-      between Germany, Switzerland, and Liechtenstein.
-    </p>
-    <p>
-      I spend most of my time building software and poking at it to see what
-      breaks. On the building side, that spans web, desktop, and mobile, mostly
-      in TypeScript these days. On the breaking side, it's web application
-      security: finding bugs in software that other people depend on and
-      (hopefully) making the internet a slightly less broken place.
-    </p>
-    <p>
-      I run NixOS on everything I can get away with. Yes, that is my biggest
-      flex. No, I will not stop talking about it. If you've ever wanted a
-      machine you can nuke and rebuild from a single config file, you already
-      know why.
-    </p>
-    <p>
-      If any of this resonates, or you've found something interesting you want
-      to share, my inbox is open.
-    </p>
-  </div>
-
-
-  <div class="mt-12 flex flex-wrap gap-4 text-sm">
-    <a href="https://github.com/paulkoeck" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors">
-      <Icon name="simple-icons:github" class="size-4" />
-      GitHub
-    </a>
-    <a href="https://linkedin.com/in/paulkoeck" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors">
-      <Icon name="simple-icons:linkedin" class="size-4" />
-      LinkedIn
-    </a>
-    <a href="https://x.com/pauxels" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors">
-      <Icon name="simple-icons:x" class="size-4" />
-      X
-    </a>
-    <a href="https://matrix.to/#/@paul:koeck.dev" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors">
-      <Icon name="simple-icons:matrix" class="size-4" />
-      Matrix
-    </a>
-    <a href="mailto:paul@koeck.dev" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors">
-      <Icon name="lucide:mail" class="size-4" />
-      paul@koeck.dev
-    </a>
-  </div>
+  <article class="about">
+    <div class="profile">
+      <figure>
+        <img class="portrait" src="/portrait.jpg" alt="Paul Koeck" width="406" height="406" fetchpriority="high" />
+        <button class="visitor" aria-label="Move the beetle on Paul's portrait">
+          <img src="/specimens/beetle.webp" srcset={beetle} sizes="125px" alt="" width="1024" height="1536" draggable="false" />
+        </button>
+        <figcaption class="micro">Fig. 04 &nbsp; / &nbsp; <b>Homo sapiens</b><b>Paul Köck</b></figcaption>
+      </figure>
+    </div>
+    <div class="biography">
+      <h1 class="display">Hi, I'm Paul<span>.</span></h1>
+      <div class="prose">
+        <p>
+          I’m <em>Paul Köck</em>, a security researcher and full-stack developer in {cityLabel}.
+          Online I trade the two dots for an extra letter and go by Paul Koeck.
+          On GitHub and bug bounty platforms, I’m <a href="#profiles">poeck</a>.
+        </p>
+        <p>
+          I spend most of my time building software and poking at it to see what
+          breaks. Lately I’ve been working on <a href="/projects/inlark">Inlark</a>,
+          a keyboard-friendly email client, and <a href="/projects/blinkdisk">BlinkDisk</a>,
+          an encrypted backup app. When I find a bug I can talk about, I write up
+          <a href="/writeups">what I found</a>.
+        </p>
+        <p>
+          I run NixOS on everything I can get away with. Yes, that is my biggest
+          flex. No, I will not stop talking about it. If you've ever wanted a
+          machine you can nuke and rebuild from a single config file, you already
+          know why.
+        </p>
+        <p>
+          If any of this resonates, or you've found something interesting you want
+          to share, my inbox is open.
+        </p>
+      </div>
+      <div id="contact" class="contact">
+        <a class="email" href="mailto:paul@koeck.dev">paul@koeck.dev ↗</a>
+        <button type="button" aria-label="Copy email address" title="Copy email address" hidden>
+          <Icon name="lucide:copy" size={19}/><Icon name="lucide:check" size={19}/>
+          <span class="micro" role="status"></span>
+        </button>
+      </div>
+      <ProfileLinks />
+      <nav class="social" aria-label="Social profiles">
+        {social.map(([label, url]) => (
+          <a class="micro route-link" href={url} target="_blank" rel="me noopener noreferrer">
+            {label} <Icon name="lucide:arrow-up-right" size={15}/>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </article>
 </Base>
+
+<style>
+  .about { max-width: 1200px; margin: clamp(2.5rem, 6vw, 6rem) auto; display: grid; grid-template-columns: 35% 1fr; gap: 9%; }
+  figure { position: sticky; top: 3rem; padding: 1.1rem; border: 1px solid var(--rule-strong); }
+  .portrait { width: 100%; filter: grayscale(1) contrast(1.12); mix-blend-mode: multiply; transition: filter .6s; }
+  :global(html[data-theme="dark"]) .portrait { mix-blend-mode: normal; filter: grayscale(1) brightness(.88); }
+  .visitor {
+    width: 30%; position: absolute; left: 94%; top: 77%; translate: -50% -50%;
+    rotate: -26deg; filter: drop-shadow(4px 8px 4px #0004); touch-action: none; cursor: grab;
+    transition: left .5s, top .5s, rotate .4s;
+  }
+  .visitor img { width: 100%; user-select: none; }
+  .visitor:is(:hover, :focus-visible) { rotate: -12deg; }
+  .visitor.moved { left: clamp(13%,var(--x, 32%),94%); top: clamp(10%,var(--y, 14%),77%); rotate: 28deg; }
+  .visitor.dragging { transition: none; cursor: grabbing; }
+  figure:has(.moved) .portrait { filter: none; mix-blend-mode: normal; }
+  .visitor.moved + figcaption b:first-child, .visitor:not(.moved) + figcaption b:last-child { display: none; }
+  figcaption { margin-top: 1.25rem; }
+  .display { font-size: min(9vw, 8rem); margin: -.03em 0 .35em; }
+  b { font-style: italic; }
+  h1 span, b, .email { color: var(--blue); }
+  .contact { display: flex; align-items: center; gap: .55rem; margin: .55em 0 .85em; font-size: clamp(1.55rem, 3vw, 2.8rem); }
+  .email { font-weight: 580; letter-spacing: -.05em; }
+  .contact button { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--secondary); }
+  .contact button:is(:hover, .done) { color: var(--blue); }
+  .contact button:not(.done) svg:last-of-type, .contact .done svg:first-of-type { display: none; }
+  .contact [role="status"] { position: absolute; top: 90%; font-size: .66rem; }
+  .email:hover { color: var(--ink); }
+  .social { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--rule); padding-top: 1.35rem; }
+  @media(max-width: 740px) {
+    .about { display: flex; flex-direction: column; gap: 2rem; }
+    figure { position: relative; top: auto; width: min(75%, 320px); padding: .8rem; }
+    .visitor:not(.moved) { left: 103%; }
+    figcaption { margin-top: .8rem; }
+    .display { font-size: 15vw; }
+    .social { gap: .9rem; }
+  }
+</style>
+<script>
+  import { makeMovable } from "../lib/movable";
+  import { bindCopy } from "../lib/copy";
+  const copy = document.querySelector<HTMLButtonElement>(".biography .contact button")!;
+  copy.hidden = false;
+  bindCopy(copy, () => document.querySelector<HTMLAnchorElement>(".email")!.pathname, "Copy email address");
+  makeMovable(document.querySelector<HTMLButtonElement>(".visitor")!);
+</script>

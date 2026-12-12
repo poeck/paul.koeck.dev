@@ -1,7 +1,8 @@
 ---
 name: Crax
+year: 2023
 url: https://crax.vercel.app
-description: A research concept that guesses combination lock pins from failed attempts
+description: A small experiment in how predictable our lock combinations can be
 hero: /projects/crax.png
 order: 8
 ---
@@ -12,8 +13,8 @@ import BrowserFrame from "../../components/BrowserFrame.astro";
   <img src="/projects/crax.png" alt="Screenshot of Crax" width="1280" height="720" decoding="async" loading="lazy" class="w-full" />
 </BrowserFrame>
 
-Crax started as a thought experiment. Most people who own a combination lock don't use a fresh random pin. They take an existing one and nudge one or two digits. I wondered how much that habit leaks, and whether you could reconstruct the real pin just from watching failed attempts.
+I was curious about the numbers people pick for combination locks. If you’ve spent years remembering one code, how much of it sticks around when you choose a new one?
 
-It turns out, quite a bit. Crax is a small web app that takes in a list of observed failed pins and runs them through a set of heuristics based on how people actually change combinations. With enough samples, the correct pin usually ends up in the top handful of guesses.
+Crax is a small web experiment I built around that question. It looks for patterns in mistaken entries and shows how much those mistakes can give away.
 
-This is firmly an educational project. Real lock-picking attacks are faster and less theatrical than this, and Crax is aimed at making a point about how predictable humans are rather than being a practical tool. If anything, the lesson is: when you change your lock's pin, please actually change it.
+What interests me here is the human side of security. Even the numbers we get wrong can have a lot in common.

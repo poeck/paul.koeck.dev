@@ -1,28 +1,88 @@
 ---
-// Scroll progress bar — fixed at top of viewport
+import { Icon } from "astro-icon/components";
 ---
+<div id="progress-bar" aria-hidden="true"></div>
+<div class="resume micro" data-pagefind-ignore hidden>
+  <button type="button" class="route-link">
+    <Icon name="lucide:bookmark" size={16}/> Continue reading <span></span> <Icon name="lucide:arrow-down" size={16}/>
+  </button>
+  <button type="button" aria-label="Forget reading position" title="Forget reading position"><Icon name="lucide:x" size={17}/></button>
+</div>
 
-<div
-  id="progress-bar"
-  class="fixed top-0 left-0 h-[2px] bg-zinc-500/60 z-50 transition-[width] duration-75"
-  style="width: 0%"
-></div>
-
+<style>
+  #progress-bar { position: fixed; top: 0; left: 0; height: 3px; z-index: 50; background: var(--blue); }
+  :global(.article-body .prose[tabindex="-1"]:focus) { outline: none; }
+  .resume { display: flex; align-items: center; gap: .6rem; margin-top: 1.4rem; }
+  button { display: flex; align-items: center; text-transform: uppercase; min-height: 2.5rem; }
+  .route-link { color: var(--blue); }
+  .route-link:hover { color: var(--ink); }
+  span { font-weight: 700; }
+  button:last-child { padding-inline: .6rem; }
+</style>
 <script>
-  function initProgress() {
-    const bar = document.getElementById("progress-bar");
-    if (!bar) return;
+  const bar = document.getElementById("progress-bar")!;
+  const prose = document.querySelector<HTMLElement>(".article-body .prose")!;
+  const reminder = document.querySelector<HTMLElement>(".resume")!;
+  const key = "reading:" + location.pathname;
+  let saved = 0;
+  try { saved = Number(localStorage.getItem(key)); } catch { /* Local storage is optional. */ }
 
-    function update() {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
-      bar.style.width = `${pct}%`;
-    }
-
-    window.addEventListener("scroll", update, { passive: true });
-    update();
+  // Position relative to the article, independent of the masthead and author note.
+  function range() {
+    const rect = prose.getBoundingClientRect();
+    const start = scrollY + rect.top - 32;
+    return { start, distance: Math.max(0, rect.height - innerHeight + 32) };
   }
 
-  initProgress();
+  let progress = 0;
+  function update() {
+    const { start, distance } = range();
+    progress = distance ? Math.round((scrollY - start) * 100 / distance) : 0;
+    bar.style.width = Math.max(0, Math.min(100, progress)) + "%";
+  }
+
+  function store(value: number) {
+    if (value === saved) return;
+    saved = value;
+    try {
+      if (value) localStorage.setItem(key, String(value));
+      else localStorage.removeItem(key);
+    } catch { /* The progress bar also works without storage. */ }
+  }
+
+  update();
+  if (saved >= 5 && saved < 99 && !location.hash && scrollY === 0 && range().distance > 0) {
+    const target = saved;
+    reminder.querySelector("span")!.textContent = target + "%";
+    reminder.hidden = false;
+    const [resume, forget] = reminder.querySelectorAll("button");
+    resume.addEventListener("click", () => {
+      reminder.hidden = true;
+      const { start, distance } = range();
+      window.scrollTo(0, start + distance * target / 100);
+      prose.tabIndex = -1;
+      prose.focus({ preventScroll: true });
+    });
+    forget.addEventListener("click", () => {
+      reminder.hidden = true;
+      store(0);
+    });
+  }
+
+  function save() {
+    if (progress < 5) return;
+    reminder.hidden = true;
+    store(progress >= 99 ? 0 : progress);
+  }
+  let timer: ReturnType<typeof setTimeout>;
+  window.addEventListener("scroll", () => {
+    update();
+    clearTimeout(timer);
+    timer = setTimeout(save, 250);
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  window.addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) save();
+  });
 </script>

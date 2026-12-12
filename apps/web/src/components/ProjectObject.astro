@@ -1,0 +1,95 @@
+---
+import { projectArt } from "../lib/projectArt";
+interface Props { id: string }
+const { id } = Astro.props;
+const { left, top, style } = projectArt[id];
+const source = `#art-${id}`;
+---
+<svg class:list={["object", id]} viewBox="0 0 768 512" style={`${style}; --transition-name: project-${id}`} aria-hidden="true">
+  <defs>
+    <image id={source.slice(1)} href="/projects/objects.webp" x={-left} y={-top} width="1536" height="1024" />
+  </defs>
+
+  {id === "inlark" && (
+    <>
+      <use href={source} />
+      <clipPath id="flap">
+        <path d="M218 153L558 201L389 293A34 34 0 0 1 322 286Z" />
+      </clipPath>
+      <g class="letter">
+        <linearGradient id="lining" x2=".15" y2="1">
+          <stop stop-color="#b69c81"/><stop offset="1" stop-color="#f2e3cd"/>
+        </linearGradient>
+        <path d="M218 153L558 201L382 304L322 295Z" fill="#bba78f" />
+        <path d="M231 170L542 214L384 310L324 304Z" fill="#fffdf3" />
+        <path d="M298 214l164 23m-149-2 113 16m-98 5 54 8" stroke="#647bc3" stroke-width="5" />
+        <path d="M303 312L331 287Q351 269 369 287L401 324Q358 346 303 312Z" fill="url(#lining)"/>
+      </g>
+      <g class="flap"><use href={source} clip-path="url(#flap)" /></g>
+    </>
+  )}
+  {id === "blinkdisk" && (
+    <>
+      <use href={source}/>
+      <!-- Rotate the reflective ring in the plane of the disk, keeping the hub still. -->
+      <radialGradient id="rim">
+        <stop offset=".54" stop-color="black"/><stop offset=".72" stop-color="white"/>
+      </radialGradient>
+      <mask id="platter"><ellipse cx="379" cy="121" rx="214" ry="76" fill="url(#rim)" /></mask>
+      <g mask="url(#platter)">
+        <g transform="translate(379 121) scale(1 .36)">
+          <g class="disk">
+            <use href={source} transform="scale(1 2.77778) translate(-379 -121)" />
+          </g>
+        </g>
+      </g>
+    </>
+  )}
+  {id === "authfill" && (
+    <>
+      <clipPath id="keys"><path d="M0 0H531L533 161L561 216L720 181V0H768V512H0Z"/></clipPath>
+      <clipPath id="last-key"><path d="M529 0H692V179L563 211L531 160Z"/></clipPath>
+      <use href={source} clip-path="url(#keys)"/>
+      <g class="key"><use href={source} clip-path="url(#last-key)"/></g>
+      <g class="code">
+        <rect x="95" y="106" width="288" height="78" rx="10" fill="#133eff"/>
+        <text x="123" y="159" fill="white" font-size="44" font-weight="600" letter-spacing="3">384269</text>
+        <path d="M319 146l12 12 25-27" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </>
+  )}
+  {id === "otark" && (
+    <>
+      <clipPath id="tower"><path d="M0 303H336L344 173H377L387 303H532V249H768V512H0Z" /></clipPath>
+      <clipPath id="blades"><path d="M120 0H550V246H532V300H395L377 195L357 188L336 186L325 249H120Z" /></clipPath>
+      <use href={source} clip-path="url(#tower)" />
+      <g class="rotor"><use href={source} clip-path="url(#blades)" /></g>
+    </>
+  )}
+</svg>
+<style>
+  .object {
+    aspect-ratio: 3 / 2;
+    filter: drop-shadow(1.2cqw 2.4cqw 1.65cqw rgb(17 22 42 / .22)) drop-shadow(.25cqw .65cqw .3cqw #0d102016);
+  }
+  :global(html[data-theme="dark"]) .object { filter: drop-shadow(.8cqw 2.4cqw 1.4cqw #0009); }
+  .code, .letter { opacity: 0; }
+  .code { font-family: var(--font-mono); transform: translateY(28px); }
+  .flap { transform-origin: 218px 153px; }
+  .rotor { transform-origin: 360px 166px; }
+  .otark { overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .object { view-transition-name: var(--transition-name); }
+    .object, .key, .code { transition: transform .32s, opacity .22s; }
+    .flap { transition: transform .5s; }
+    .letter { transition: opacity .16s; }
+    :global(a:is(:hover, :focus-visible, :active)) .object:not(.otark) { transform: translateY(-1.5%) scale(1.035); }
+    :global(a:is(:hover, :focus-visible, :active)) .letter { opacity: 1; }
+    :global(a:is(:hover, :focus-visible, :active)) .flap { transform: rotate3d(340,48,0,74deg); }
+    :global(a:is(:hover, :focus-visible, :active)) .disk { animation: spin 1.35s cubic-bezier(.3,0,.2,1); }
+    :global(a:is(:hover, :focus-visible, :active)) .key { transform: translate(6px, 42px); }
+    :global(a:is(:hover, :focus-visible, :active)) .code { opacity: 1; transform: none; transition-delay: .15s; }
+    :global(a:is(:hover, :focus-visible, :active)) .rotor { animation: spin 2.7s ease-in-out; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>

@@ -1,12 +1,13 @@
 ---
 name: Love Packager
+year: 2022
 url: https://github.com/simplifylabs/love-packager
-description: A CLI that turns Love2D projects into distributable executables without the usual pain
+description: A command-line tool that packages LÖVE games for distribution
 order: 14
 ---
 
-[Love2D](https://love2d.org/) is a lovely little game engine, but the step between "my game runs with `love .`" and "I have an executable I can send to a friend" is unreasonably painful. I found this out the hard way while shipping a client project.
+I was wrapping up a client project in [LÖVE](https://love2d.org/). The game ran perfectly on my machine with `love .`, which was great news for the one person who already had the engine and the source code.
 
-I tried the existing packagers first. They were either over-engineered for what I needed, or quietly broken in ways that only surfaced halfway through the build. After the third round of yak-shaving I gave up and wrote my own, which is how Love Packager exists.
+I needed an executable I could send to the client. After a few attempts with existing packaging tools, I wrote Love Packager.
 
-The CLI is deliberately boring. Point it at a Love2D project, tell it which platforms you want, and it spits out executables. That's the whole thing. It's one of those cases where the value isn't really in any clever code, it's in the fact that it just works when the alternatives don't.
+You point it at the project, pick the platforms you want to ship to, and it builds the executables. That’s about as much thought as I ever wanted to give this step.

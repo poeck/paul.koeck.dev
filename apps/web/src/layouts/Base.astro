@@ -1,5 +1,9 @@
 ---
 import "../styles/global.css";
+import { isIndexable } from "../lib/indexing.mjs";
+import { structuredData, type ArticleMeta } from "../lib/structuredData";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import CopyButton from "../components/CopyButton.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import VimKeys from "../components/VimKeys.astro";
@@ -7,14 +11,12 @@ import VimKeys from "../components/VimKeys.astro";
 interface Props {
   title: string;
   description?: string;
-  robots?: string;
+  project?: string;
+  noindex?: boolean;
   og?: {
     type?: string;
     image?: string;
-    article?: {
-      publishedTime?: string;
-      tags?: string[];
-    };
+    article?: ArticleMeta;
   };
 }
 
@@ -22,36 +24,94 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const {
   title,
-  description = "Paul Koeck — Full-stack developer and security researcher",
-  robots: robotsProp,
+  description = "Paul Koeck | Security researcher and full-stack developer",
+  project,
   og,
 } = Astro.props;
 
 const ogType = og?.type ?? "website";
 const ogImage = og?.image ?? new URL("/og.png", Astro.site).href;
 
-const pathname = Astro.url.pathname;
-
-const noIndexPaths = ["/imprint", "/privacy", "/404"];
-const robots =
-  robotsProp ?? (noIndexPaths.includes(pathname) ? "noindex, follow" : "index, follow");
+const indexable = !Astro.props.noindex && isIndexable(canonicalURL.pathname);
+const imageAlt = og?.article?.title ?? project ?? "Paul Koeck, security researcher and full-stack developer";
+const schema = indexable && structuredData({
+  url: canonicalURL, title, description, image: ogImage, article: og?.article, project,
+});
 ---
 
 <!doctype html>
-<html lang="en" style="background:#09090b;color-scheme:dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f4ed" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link id="favicon" rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <script is:inline>
+      // Resolve the theme before the first paint, including on direct links to reports.
+      (() => {
+        const key = "portfolio-theme";
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const root = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const icon = document.getElementById("favicon");
+        let preference;
+
+        function apply() {
+          const dark = preference ? preference === "dark" : system.matches;
+          root.dataset.theme = dark ? "dark" : "light";
+          themeColor.content = dark ? "#101115" : "#f5f4ed";
+          icon.href = dark ? "/favicon-dark.svg" : "/favicon.svg";
+          const button = document.getElementById("theme-toggle");
+          if (button) {
+            button.setAttribute("aria-pressed", String(dark));
+            button.title = dark ? "Switch to light mode" : "Switch to dark mode";
+          }
+        }
+
+        function restore() {
+          try {
+            const saved = localStorage.getItem(key);
+            preference = saved === "light" || saved === "dark" ? saved : null;
+          } catch { /* Storage may be disabled. */ }
+          apply();
+        }
+
+        restore();
+        system.addEventListener("change", apply);
+        window.addEventListener("storage", event => {
+          if (event.key === key || event.key === null) restore();
+        });
+        window.addEventListener("pageshow", event => {
+          if (event.persisted) restore();
+        });
+        // Bind as soon as the markup is parsed, without waiting for deferred scripts.
+        document.addEventListener("readystatechange", () => {
+          apply();
+          document.getElementById("theme-toggle")?.addEventListener("click", () => {
+            const dark = root.dataset.theme !== "dark";
+            // Switching back to the device's current theme resumes automatic changes.
+            preference = dark === system.matches ? null : dark ? "dark" : "light";
+            apply();
+            try {
+              if (preference) localStorage.setItem(key, preference);
+              else localStorage.removeItem(key);
+            } catch { /* The switch still works for the current page. */ }
+          });
+        }, { once: true });
+      })();
+    </script>
 
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <meta name="author" content="Paul Koeck" />
-    <meta name="robots" content={robots} />
-    <link rel="alternate" hreflang="en" href={canonicalURL} />
+    <meta name="robots" content={indexable ? "index, follow, max-image-preview:large" : "noindex, follow"} />
+    {schema && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />
+    )}
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
@@ -60,7 +120,6 @@ const robots =
       title="Paul Koeck"
       href="/rss.xml"
     />
-    <meta name="theme-color" content="#09090b" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -68,6 +127,9 @@ const robots =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Paul Koeck" />
     <meta property="og:locale" content="en_US" />
     {
@@ -76,6 +138,11 @@ const robots =
           property="article:published_time"
           content={og.article.publishedTime}
         />
+      )
+    }
+    {
+      og?.article?.modifiedTime && (
+        <meta property="article:modified_time" content={og.article.modifiedTime} />
       )
     }
     {
@@ -89,97 +156,20 @@ const robots =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
-    <script
+    <script is:inline
       defer
       src="https://cloud.umami.is/script.js"
       data-website-id="ce34ce81-8a89-4a98-8e3c-bbbf977c2cb9"></script>
   </head>
-  <body class="bg-zinc-950 text-zinc-300 min-h-screen font-sans" data-pagefind-ignore>
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-zinc-800 focus:text-zinc-100 focus:rounded-md focus:text-sm">
-      Skip to content
-    </a>
-    <header class="max-w-2xl mx-auto px-3 sm:px-6 pt-10 pb-2">
-      <nav class="flex items-center justify-between" aria-label="Main navigation">
-        <a
-          href="/"
-          class="text-zinc-50 font-mono text-sm tracking-tight"
-        >
-          <span class="text-zinc-600">~$</span> paulkoeck
-        </a>
-        <div class="flex items-center gap-2 sm:gap-5 text-sm text-zinc-400">
-          <a
-            href="/projects"
-            class:list={[
-              "transition-colors",
-              pathname.startsWith("/projects")
-                ? "text-zinc-200"
-                : "hover:text-zinc-300",
-            ]}
-          >
-            Projects
-          </a>
-          <a
-            href="/writeups"
-            class:list={[
-              "transition-colors",
-              pathname.startsWith("/writeups")
-                ? "text-zinc-200"
-                : "hover:text-zinc-300",
-            ]}
-          >
-            Writeups
-          </a>
-          <a
-            href="/blog"
-            class:list={[
-              "transition-colors",
-              pathname.startsWith("/blog")
-                ? "text-zinc-200"
-                : "hover:text-zinc-300",
-            ]}
-          >
-            Blog
-          </a>
-          <a
-            href="/about"
-            class:list={[
-              "transition-colors",
-              pathname.startsWith("/about")
-                ? "text-zinc-200"
-                : "hover:text-zinc-300",
-            ]}
-          >
-            About
-          </a>
-          <button
-            id="cp-trigger"
-            class="flex items-center gap-1.5 hover:text-zinc-300 transition-colors"
-            aria-label="Search"
-          >
-            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
-            </svg>
-            <kbd class="hidden sm:inline text-[11px] font-mono border border-zinc-800 rounded px-1.5 py-0.5 text-zinc-500"
-              >&#8984;K</kbd
-            >
-          </button>
-        </div>
-      </nav>
-    </header>
-    <main id="main-content" class="max-w-2xl mx-auto px-6 pt-16 pb-24">
-      <slot />
-    </main>
-    <footer class="max-w-2xl mx-auto px-6 pb-10 flex items-center justify-between text-xs text-zinc-400">
-      <span>&copy; {new Date().getFullYear()} Paul Koeck. All rights reserved.</span>
-      <div class="flex gap-4">
-        <a href="/imprint" class="hover:text-zinc-400 transition-colors">Imprint</a>
-        <a href="/privacy" class="hover:text-zinc-400 transition-colors">Privacy</a>
-      </div>
-    </footer>
+  <body data-pagefind-ignore>
+    <a class="skip" href="#main-content">Skip to content</a>
+    <SiteHeader />
+    <main id="main-content"><slot /></main>
+    <SiteFooter />
     <CopyButton />
     <CommandPalette />
     <VimKeys />
-
   </body>
 </html>

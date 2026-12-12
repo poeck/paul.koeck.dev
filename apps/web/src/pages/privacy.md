@@ -16,6 +16,14 @@ This site is hosted on Cloudflare Workers. Cloudflare may collect technical data
 
 This website does not use cookies or tracking scripts. Cloudflare Web Analytics is enabled to collect aggregate performance and usage metrics (page views, referrers, browser/device type). It does not use cookies, does not track individual users, and does not collect personal data. See [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) for details.
 
+## Appearance
+
+The site follows your browser’s color scheme by default. If you choose a different theme, the site saves that choice in your browser’s local storage. Switching back to your browser’s current theme clears the saved preference.
+
+## Reading position
+
+When you pause partway through a writeup, this site saves your reading percentage in your browser’s local storage so you can resume on the same device. Finishing the article or dismissing the reminder removes that bookmark. The site does not send your reading position to a server.
+
 ## Engagement Features
 
 Writeup pages include a view counter and emoji reactions. When you visit a writeup, a cryptographic hash (SHA-256) of your IP address is temporarily stored in Cloudflare KV to deduplicate view counts. This hash expires after 24 hours and cannot be used to recover your IP address. Reaction preferences are stored locally in your browser via localStorage and are never sent to any server. No personal data is collected or retained through these features.

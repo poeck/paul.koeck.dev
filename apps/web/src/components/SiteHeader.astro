@@ -1,0 +1,109 @@
+---
+import { Icon } from "astro-icon/components";
+import SearchTrigger from "./SearchTrigger.astro";
+import { shortLocation } from "../lib/location";
+import { mainPages } from "../lib/navigation";
+import ViennaMark from "./ViennaMark.astro";
+const path = Astro.url.pathname;
+const home = path === "/";
+---
+
+<header class:list={["mast", { home }]}>
+  <a class="identity" href="/" aria-label={home ? "Security researcher & full-stack developer, Paul Koeck home" : "Paul Koeck home"}>
+    <img src="/favicon.svg" width="46" height="46" alt="" />
+    {home
+      ? <span>Security researcher<br />& full-stack developer</span>
+      : <span class="display">Paul Koeck</span>}
+  </a>
+  {home && (
+    <button class="location micro" aria-haspopup="dialog" aria-controls="postcard">
+      <ViennaMark />
+      <span>{shortLocation}<br/><time id="clock" aria-label="Local time in Vienna"></time></span>
+    </button>
+  )}
+  <nav aria-label="Main navigation">
+    {mainPages.map(({ title, href }) => (
+      <a href={href} aria-current={path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined}>{title}</a>
+    ))}
+  </nav>
+  <div class="actions">
+    <SearchTrigger />
+    <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
+      <Icon name="lucide:moon" size={19} aria-hidden="true" />
+      <Icon name="lucide:sun" size={20} aria-hidden="true" />
+    </button>
+    <a class="contact" aria-label="Get in touch" href="mailto:paul@koeck.dev">
+      <span>Get in touch</span><Icon name="lucide:arrow-up-right" /><Icon name="lucide:mail" />
+    </a>
+  </div>
+</header>
+
+<style>
+  .mast, nav, nav a, .identity, .actions, .contact { display: flex; align-items: center; }
+  .mast {
+    padding: clamp(1.25rem, 2.4vw, 2.6rem) 0;
+    border-bottom: 1px solid var(--rule-strong);
+    gap: 2.3vw;
+    font-size: clamp(.93rem, 1.2vw, 1.25rem);
+    position: relative; z-index: 3;
+  }
+  .mast.home { border-bottom-color: transparent; }
+  .identity { gap: 1rem; line-height: 1.14; font-size: clamp(.9rem, 1.16vw, 1.18rem); font-weight: 610; }
+  .identity .display { font-size: clamp(1.7rem, 2.5vw, 2.6rem); }
+  .identity img { height: auto; transition: rotate .4s; }
+  .identity:hover img { rotate: 36deg; }
+  .location {
+    display: flex; align-items: center; gap: .75rem; text-align: left;
+    white-space: nowrap; font-weight: 600; margin-left: max(0px, 4.7vw - 3.8rem);
+  }
+  .location :global(svg) { width: clamp(3rem, 4vw, 4.5rem); color: var(--blue); overflow: visible; transition: rotate .25s; }
+  .location:hover :global(svg) { rotate: -7deg; }
+  nav { margin-left: auto; gap: 2.3vw; }
+  .actions { gap: clamp(1.2rem, 1.65vw, 2rem); }
+  #theme-toggle { display: none; place-items: center; width: 38px; height: 42px; margin-inline: -9px; }
+  :global(html[data-theme]) #theme-toggle { display: grid; }
+  :global(html[data-theme="dark"]) #theme-toggle svg:first-child,
+  :global(html[data-theme="light"]) #theme-toggle svg:last-child { display: none; }
+  :global(html[data-theme="dark"]) .identity img { filter: brightness(1.7); }
+  .contact svg { height: 1em; width: 1em; stroke-width: 2.4; }
+  nav [aria-current] { color: var(--blue); }
+  .contact { gap: .25em; background: var(--ink); color: var(--paper); padding: .7em 1.25em; border-radius: 2em; white-space: nowrap; }
+  .contact svg:last-child { display: none; }
+  .contact:hover { background: var(--blue-fill); color: white; }
+  @media(max-width: 1020px) { .location { display: none; } }
+  @media(max-width: 780px) {
+    .mast { flex-wrap: wrap; gap: .75rem; padding-block: 1rem 0; }
+    nav { order: 3; width: 100%; gap: 0; border-top: 1px solid var(--rule); }
+    nav a { flex: 1; position: relative; justify-content: center; min-height: 2.875rem; }
+    nav a + a::before {
+      content: ""; position: absolute; left: 0; height: 1em;
+      border-left: 1px solid var(--rule);
+    }
+    .actions { gap: 1rem; margin-left: auto; }
+    .identity { gap: .6rem; }
+    .identity img { width: 35px; }
+    .contact { padding: .55rem .85rem; }
+  }
+  @media(max-width: 640px) {
+    .contact { font-size: .85rem; }
+    .home .identity { font-size: clamp(.75rem, 3.1vw, .85rem); gap: .45rem; white-space: nowrap; }
+    .identity img { width: 29px; }
+    .contact { padding: .53rem .65rem; }
+  }
+  @media(max-width: 420px) {
+    .contact span, .contact svg:first-of-type { display: none; }
+    .contact svg:last-child { display: block; width: 16px; height: 16px; }
+    .contact { padding: .65rem; }
+    .mast { gap: .55rem; }
+  }
+</style>
+<script>
+  import { timeZone } from "../lib/location";
+  const time = document.getElementById("clock");
+  if (time) {
+    const clock = new Intl.DateTimeFormat("en-GB", { timeZone, timeStyle: "medium" });
+    const updateTime = () => time.textContent = clock.format(new Date());
+    updateTime();
+    setInterval(updateTime, 1000);
+  }
+</script>

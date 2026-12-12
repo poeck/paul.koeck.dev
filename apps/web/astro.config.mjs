@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
+import { isIndexable } from "./src/lib/indexing.mjs";
 import rehypeExternalLinks from "rehype-external-links";
 
 export default defineConfig({
@@ -14,26 +15,11 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      serialize(item) {
-        if (item.url === "https://paul.koeck.dev/") {
-          item.priority = 1.0;
-          item.changefreq = "weekly";
-        } else if (item.url.includes("/writeups/")) {
-          item.priority = 0.8;
-          item.changefreq = "monthly";
-        } else if (item.url.endsWith("/writeups")) {
-          item.priority = 0.9;
-          item.changefreq = "weekly";
-        } else {
-          item.priority = 0.5;
-          item.changefreq = "monthly";
-        }
-        return item;
-      },
+      filter: page => isIndexable(new URL(page).pathname),
     }),
     icon(),
   ],
-prefetch: {
+  prefetch: {
     prefetchAll: true,
     defaultStrategy: "hover",
   },
@@ -42,16 +28,20 @@ prefetch: {
     clientPrerender: true,
   },
   vite: {
+    // Keep builds and type checks from replacing the running dev server's optimized modules.
+    cacheDir: process.env.npm_lifecycle_event === "dev" ? "node_modules/.vite-dev" : "node_modules/.vite",
     plugins: [tailwindcss()],
     ssr: {
       optimizeDeps: {
+        // Unmatched dev requests render the 404 in workerd, which needs Iconify's CommonJS dependencies bundled.
+        include: ["astro-icon/components", "astro-icon > @iconify/utils"],
         exclude: ["@cloudflare/vite-plugin"],
       },
     },
   },
   markdown: {
     shikiConfig: {
-      theme: "github-dark",
+      themes: { light: "github-light", dark: "github-dark" },
     },
     rehypePlugins: [
       [rehypeExternalLinks, {

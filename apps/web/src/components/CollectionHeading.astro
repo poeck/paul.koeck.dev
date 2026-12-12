@@ -1,0 +1,36 @@
+---
+import { sources } from "../lib/specimens";
+const specimens = {
+  Writeups: ["01", "beetle", "Stag beetle", 1024, 1536],
+  Projects: ["02", "ant", "Ant", 560, 840],
+  Blog: ["03", "butterfly", "Blue morpho", 840, 560],
+} as const;
+interface Props { title: keyof typeof specimens }
+const { title } = Astro.props;
+const [number, slug, label, width, height] = specimens[title];
+const sizes = slug === "butterfly" ? "(max-width: 680px) 27vw, 21vw" : "(max-width: 680px) 16vw, 10vw";
+---
+<header class="collection">
+  <h1 class="display">{title}</h1>
+  <figure>
+    <img class={slug} src={`/specimens/${slug}.webp`} srcset={sources(slug, width)} sizes={sizes}
+      width={width} height={height} alt="" fetchpriority="high" />
+    <figcaption class="micro">Fig. {number} &nbsp; / &nbsp; <b>{label}</b></figcaption>
+  </figure>
+</header>
+
+<style>
+  .collection { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(2.4rem, 5vw, 6rem); }
+  h1 { font-size: min(15vw, 18rem); line-height: 1.05; margin-left: -.02em; }
+  figure { width: 31%; display: grid; justify-items: center; gap: 1.6vw; }
+  img { width: auto; height: min(14vw, 17rem); rotate: 28deg; filter: drop-shadow(4px 8px 4px #0003); transition: rotate .38s; }
+  .ant { rotate: -35deg; }
+  .butterfly { rotate: -12deg; }
+  figure:hover img { rotate: 0deg; }
+  b { font-style: italic; color: var(--blue); }
+  @media(max-width: 680px) {
+    figcaption { display: none; }
+    img { height: 23vw; }
+    .butterfly { height: 18vw; }
+  }
+</style>

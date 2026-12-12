@@ -1,0 +1,116 @@
+---
+import { Icon } from "astro-icon/components";
+---
+<dialog aria-label="Screenshot viewer" id="image-viewer">
+  <figure>
+    <div class="image" id="viewer-stage"></div>
+    <figcaption>
+      <span aria-live="polite"></span>
+      <div class="controls">
+        <button type="button" aria-label="Previous screenshot" aria-keyshortcuts="ArrowLeft"><Icon name="lucide:arrow-left" size={20}/></button>
+        <button type="button" aria-label="Next screenshot" aria-keyshortcuts="ArrowRight"><Icon name="lucide:arrow-right" size={20}/></button>
+        <button type="button" aria-label="Zoom in" aria-controls="viewer-stage">
+          <Icon name="lucide:zoom-in" size={20}/><Icon name="lucide:zoom-out" size={20}/>
+        </button>
+        <form method="dialog"><button autofocus aria-label="Close screenshot"><Icon name="lucide:x" size={20}/></button></form>
+      </div>
+    </figcaption>
+  </figure>
+</dialog>
+
+<style>
+  dialog {
+    position: fixed; inset: 0; margin: auto; padding: 0; max-width: 95vw; max-height: 96dvh;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: #070811dd; }
+  .image { overflow: auto; max-height: 80dvh; background: var(--wash); }
+  .image :global(img) {
+    width: 94vw; height: auto; max-height: 80dvh; object-fit: contain; cursor: zoom-in;
+  }
+  .image.zoom :global(img) { width: auto; min-width: 160%; max-height: none; max-width: none; cursor: zoom-out; }
+  .image:not(.zoom) + figcaption [aria-controls] svg:last-child,
+  .image.zoom + figcaption [aria-controls] svg:first-child { display: none; }
+  figcaption, .controls { display: flex; align-items: center; }
+  figcaption {
+    padding: .5rem .85rem .5rem 1.25rem; justify-content: space-between; gap: .5rem;
+    font-size: .93rem; line-height: 1.4; max-height: 15dvh; overflow-y: auto;
+  }
+  button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  button:focus-visible, .image:focus-visible { outline-offset: -3px; }
+  :global(html:has(#image-viewer[open])) { overflow: hidden; }
+  :global(.prose img[aria-haspopup="dialog"]) { cursor: zoom-in; }
+  @media(max-width: 600px), (max-height: 520px) {
+    figcaption { font-size: .8rem; padding: .35rem; padding-left: .75rem; }
+    span { max-height: 4.2em; overflow-y: auto; }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#image-viewer")!;
+  const stage = dialog.querySelector<HTMLElement>(".image")!;
+  const label = dialog.querySelector("figcaption span")!;
+  const [prev, next, zoom] = dialog.querySelectorAll("button");
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>(".reading .prose img"))
+    .filter(img => img.alt && !img.closest("a, button, [data-no-zoom]"));
+  let current: HTMLImageElement;
+
+  const visibleImages = () => images.filter(item => item.getClientRects().length);
+
+  function setZoom(enlarged: boolean, x = .5, y = .5) {
+    stage.classList.toggle("zoom", enlarged);
+    zoom.setAttribute("aria-label", enlarged ? "Zoom out" : "Zoom in");
+    stage.tabIndex = enlarged ? 0 : -1;
+    if (enlarged) {
+      stage.scrollTo(stage.scrollWidth * x - stage.clientWidth / 2, stage.scrollHeight * y - stage.clientHeight / 2);
+      stage.focus({ preventScroll: true });
+    } else {
+      stage.scrollTo(0, 0);
+    }
+  }
+  function show(img: HTMLImageElement) {
+    current = img;
+    const visible = visibleImages();
+    const index = visible.indexOf(img);
+    prev.hidden = next.hidden = visible.length < 2;
+    label.textContent = (visible.length > 1 ? (index + 1) + " / " + visible.length + " · " : "") + img.alt;
+    const large = new Image();
+    large.alt = img.alt;
+    large.src = img.currentSrc || img.src;
+    stage.replaceChildren(large);
+    setZoom(false);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function step(delta: number) {
+    const visible = visibleImages();
+    if (visible.length > 1) show(visible[(visible.indexOf(current) + delta + visible.length) % visible.length]);
+  }
+  for (const img of images) {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-haspopup", "dialog");
+    img.setAttribute("aria-label", "Enlarge screenshot: " + img.alt);
+    img.addEventListener("click", () => show(img));
+    img.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        show(img);
+      }
+    });
+  }
+  prev.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => step(1));
+  zoom.addEventListener("click", () => setZoom(!stage.classList.contains("zoom")));
+  stage.addEventListener("click", event => {
+    const rect = stage.getBoundingClientRect();
+    setZoom(!stage.classList.contains("zoom"), (event.clientX - rect.x) / rect.width, (event.clientY - rect.y) / rect.height);
+  });
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("keydown", event => {
+    if (event.target === stage && stage.classList.contains("zoom")) return;
+    if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") step(1);
+  });
+</script>

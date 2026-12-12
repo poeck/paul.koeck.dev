@@ -1,0 +1,90 @@
+<div class="nameplate">
+  <h1 aria-label="Paul Koeck">
+    <span class="sr-only">Paul Koeck</span>
+    {[false, true].map(stacked => (
+      <svg class={stacked ? "stack" : "wide"} viewBox={stacked ? "0 0 640 530" : "0 0 1200 270"} aria-hidden="true" fill="currentColor">
+        <text x="-5" y="258" textLength={stacked ? 639 : 502} lengthAdjust="spacingAndGlyphs">PAUL</text>
+        <g transform={stacked ? "translate(-3 261)" : "translate(578 0)"}>
+          <text class="online" y="258" textLength="630" lengthAdjust="spacingAndGlyphs">KOECK</text>
+          <g class="local">
+            <!-- Replace the font's umlaut with the two blue ink dots. -->
+            <clipPath id={stacked ? "stacked-caps" : "wide-caps"}><rect y="6" width="640" height="264"/></clipPath>
+            <text clip-path={stacked ? "url(#stacked-caps)" : "url(#wide-caps)"} transform={stacked ? "translate(0 41) scale(1 .841)" : undefined} y="258" textLength="630" lengthAdjust="spacingAndGlyphs">KÖCK</text>
+            <g class="dots" transform={stacked ? "translate(0 41)" : undefined}>
+              <ellipse cx="204" cy="-14" rx="19" ry="17"/>
+              <ellipse cx="273" cy="-14" rx="19" ry="17"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    ))}
+  </h1>
+  <button class="spelling" type="button" aria-label="Spell my name Paul Köck" aria-pressed="false">
+    <svg viewBox="0 0 196 70" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="online" transform="translate(6 7) rotate(-6 90 30) skewX(-9)">
+        <!-- oe → ö -->
+        <path d="M33 21C22 14 2 38 14 45C29 55 44 14 27 21Q30 34 48 26M38 40C64 38 69 14 52 24C30 38 44 62 70 36"/>
+        <path d="M78 32Q97 28 122 30M112 20L125 30L109 40"/>
+        <path d="M163 19C152 14 131 42 147 46C162 50 177 18 161 20Q164 30 178 23"/>
+        <path stroke-width="5.8" d="M151 7l1 -2M169 7l1 -2"/>
+        <path stroke-width="2.6" d="M135 57Q151 52 179 52M143 62L168 57"/>
+      </g>
+      <!-- There we gö! -->
+      <g class="local" transform="translate(4 5) rotate(-6 94 32) scale(.86 .95) skewX(-10)" stroke-width="3.8">
+        <path d="M5 11Q28 6 46 8M25 10L18 45M37 9L32 44Q47 15 45 34C43 53 73 21 59 25C47 29 46 60 74 26L70 43Q76 26 84 26M81 38C114 24 83 19 83 37Q83 52 101 34"/>
+        <path d="M111 27Q108 59 121 29C118 57 136 33 130 25Q129 36 142 30M138 36C156 35 154 18 143 28Q128 45 147 43"/>
+        <path d="M182 27C169 18 153 48 167 43L183 26C182 64 154 65 164 55Q184 46 193 33M205 26C192 21 182 47 195 44C210 41 214 19 201 27Q204 34 214 29M226 10L219 33M217 43l.3 -1"/>
+        <path stroke-width="5" d="M195 17l.5 -1M206 17l.5 -1"/>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .nameplate { position: relative; container-type: inline-size; }
+  h1 { font: 285px/1 "Anton",Impact,sans-serif; letter-spacing: -.024em; pointer-events: none; }
+  svg { width: 100%; overflow: visible; }
+  .stack, .local, .corrected .online { display: none; }
+  .corrected .local { display: inline; }
+  .dots { fill: var(--blue); }
+  .dots ellipse { animation: dot .36s cubic-bezier(.2,1.8,.5,1) both; }
+  .dots ellipse + ellipse { animation-delay: .09s; }
+  @keyframes dot {
+    from { opacity: 0; transform: translateY(-17px); }
+  }
+  .spelling {
+    position: absolute; width: 14.5%; left: 62.5%; bottom: 97%;
+    color: var(--blue); transition: left .3s;
+  }
+  .spelling svg { position: relative; z-index: 2; transition: rotate .25s, scale .25s; }
+  /* The letters themselves respond to clicks as well as the handwritten note. */
+  .spelling::after {
+    content: ""; position: absolute;
+    top: 100%; left: -3cqw; width: 20cqw; height: 21.5cqw;
+  }
+  .corrected .spelling::after { top: calc(100% - 3cqw); left: -13cqw; width: 12cqw; height: 25cqw; }
+  .spelling:hover svg { rotate: -5deg; scale: 1.05; }
+  .corrected .spelling { left: 74.5%; bottom: 100%; }
+  @media(max-width: 640px) {
+    .stack { display: block; }
+    .wide { display: none; }
+    .spelling, .corrected .spelling {
+      width: max(6.6rem, 32%); left: 2%; bottom: 100%;
+    }
+    .spelling::after, .corrected .spelling::after {
+      top: calc(100% + 41cqw); left: 18cqw; width: 38cqw; height: 40cqw;
+    }
+  }
+</style>
+<script>
+  const nameplate = document.querySelector<HTMLElement>(".nameplate")!;
+  const spelling = nameplate.querySelector("button")!;
+  const heading = nameplate.querySelector("h1")!;
+  spelling.addEventListener("click", () => {
+    const local = nameplate.classList.toggle("corrected");
+    spelling.setAttribute("aria-pressed", String(local));
+    const name = local ? "Paul Köck" : "Paul Koeck";
+    heading.setAttribute("aria-label", name);
+    heading.querySelector("span")!.textContent = name;
+  });
+</script>

@@ -1,7 +1,8 @@
 ---
 name: Todu
+year: 2022
 url: https://github.com/simplifylabs/todu
-description: A CLI that keeps a project's to-do list in a plain TODO.md file
+description: A command-line to-do list that lives in your repo as TODO.md
 hero: /projects/todu.gif
 order: 12
 ---
@@ -12,8 +13,8 @@ import BrowserFrame from "../../components/BrowserFrame.astro";
   <img src="/projects/todu.gif" alt="Screenshot of Todu" width="1280" height="720" decoding="async" loading="lazy" class="w-full" />
 </BrowserFrame>
 
-Todu is a command-line to-do list that I now use on basically every project I start. The pitch is simple: your tasks live in a plain `TODO.md` file in the repo, so git tracks them for free, GitHub renders them for free, and your teammates can edit them without installing anything.
+Six months after I last touched a side project, I can usually work out what the code does. What I was *about* to do is anyone’s guess.
 
-The CLI is mostly a convenience layer on top of that file. `todu add`, `todu done`, `todu list`, nothing exotic. The interesting choice is that the file is the source of truth, not some local SQLite database you'll lose next time you switch machines.
+So I keep a `TODO.md` next to the code. Todu gives me a few commands to add tasks, list them, and tick them off without leaving the terminal.
 
-It scratches a very personal itch: I want to write down what I'm about to do, I want it next to the code, and I want it to be there in six months when I come back to the project and have forgotten everything.
+The nice thing about plain Markdown is that I can commit a task and the code that finishes it together. Anyone else on the project can edit the list with whatever editor they already use.

@@ -1,7 +1,8 @@
 ---
 name: Böller Architecture
+year: 2022
 url: https://boeller.vercel.app
-description: Website for a Swiss architecture firm, fully editable without touching code
+description: A project gallery the architects at Böller can update themselves
 hero: /projects/boeller.png
 order: 10
 ---
@@ -12,8 +13,8 @@ import BrowserFrame from "../../components/BrowserFrame.astro";
   <img src="/projects/boeller.png" alt="Screenshot of Böller Architecture" width="1280" height="720" decoding="async" loading="lazy" class="w-full" />
 </BrowserFrame>
 
-Architekturbüro Böller is a Swiss architecture office that needed a proper website to showcase their projects. They wanted something that looked clean, ran fast, and let them add new projects themselves without calling a developer every time.
+When the team at Architekturbüro Böller finishes a building, the last thing they need is to wait for me to put the photos online.
 
-I built the frontend in Next.js with Tailwind, and paired it with Strapi as a headless CMS. Every project page, every image, every block of copy comes from Strapi and gets baked into the static site at build time through `getStaticProps`. The result is a site that loads almost instantly, scores well on SEO, and can still be updated by someone who has never seen a line of code.
+I built the Swiss studio’s website with Next.js and Tailwind and set up Strapi so the architects can add a project, write about it, and choose the photos themselves. At build time, Next.js turns those entries into static pages.
 
-This was one of the first freelance projects where I really internalized that the code is only half the product. The other half is whether the people paying for it feel confident running it after I hand over the keys.
+It was one of my first freelance jobs where the part of the site I cared most about was the one visitors would never see.

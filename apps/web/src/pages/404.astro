@@ -1,38 +1,94 @@
 ---
 import Base from "../layouts/Base.astro";
+import { beetle } from "../lib/specimens";
 ---
-
-<Base title="404 | Paul Koeck" description="Page not found.">
-  <div class="py-12 sm:py-20">
-    <pre class="font-mono text-xs sm:text-sm text-zinc-700 leading-tight select-none mb-10">
-{`
- ██╗  ██╗ ██████╗ ██╗  ██╗
- ██║  ██║██╔═══██╗██║  ██║
- ███████║██║   ██║███████║
- ╚════██║██║   ██║╚════██║
-      ██║╚██████╔╝     ██║
-      ╚═╝ ╚═════╝      ╚═╝`}
-    </pre>
-    <div class="font-mono text-sm space-y-2 text-zinc-500">
-      <p><span class="text-zinc-300">$</span> curl -I https://paul.koeck.dev{Astro.url.pathname}</p>
-      <p class="text-red-400">HTTP/1.1 404 Not Found</p>
-      <p>Content-Type: text/html</p>
-      <p>X-Powered-By: curiosity</p>
+<Base noindex title="404 | Paul Koeck" description="Page not found.">
+  <section>
+    <div class="stage">
+      <h1 class="display" aria-label="404"><span>4</span><span>4</span></h1>
+      <div class="perch" aria-hidden="true"></div>
+      <button type="button" aria-label="Let the beetle escape">
+        <img src="/specimens/beetle.webp" srcset={beetle} sizes="(max-width: 860px) 25vw, 218px"
+          width="1024" height="1536" draggable="false" alt="" />
+      </button>
+      <div class="note" role="status" hidden>
+        <span class="sr-only">Thanks!</span>
+        <svg viewBox="0 0 202 75" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(10 5) skewX(-11)">
+            <path d="M3 16Q24 9 49 12M29 12L19 55M40 53Q59 1 50 10C44 15 41 41 42 46Q64 17 58 40C54 58 63 55 74 40"/>
+            <path d="M88 34C74 25 62 61 76 51L89 34C84 49 84 60 102 37L98 51C120 21 117 36 115 45Q114 59 132 34"/>
+            <path d="M127 53C162 -27 119 23 132 45Q157 28 148 34L135 42Q148 66 165 32C152 42 182 44 159 53M188 13L182 40M180 51l-.5 1M63 63Q103 57 155 61"/>
+          </g>
+        </svg>
+        That was getting embarrassing.
+      </div>
     </div>
-    <div class="mt-10 flex gap-4 text-sm">
-      <a
-        href="/"
-        class="text-zinc-400 hover:text-zinc-100 transition-colors"
-      >
-        cd ~
-      </a>
-      <span class="text-zinc-700">|</span>
-      <a
-        href="/writeups"
-        class="text-zinc-400 hover:text-zinc-100 transition-colors"
-      >
-        ls writeups/
-      </a>
-    </div>
-  </div>
+    <p class="section-title">Page not found.</p>
+    <nav class="micro" aria-label="Find a page">
+      <a href="/">← Go home</a>
+      <a href="/writeups">Read writeups ↗</a>
+    </nav>
+  </section>
 </Base>
+<style>
+  section { text-align: center; padding: clamp(6rem, 11vw, 9.5rem) 0 4rem; }
+  .stage { position: relative; font-size: min(36vw, 20rem); width: min(100%, 2.8em); margin: 0 auto .2em; }
+  h1 { font-size: 1em; line-height: 1.15; display: flex; justify-content: center; gap: .75em; }
+  button, .perch { position: absolute; translate: -50% -50%; top: 50%; left: 50%; }
+  .perch {
+    width: .56em; height: .87em; border-radius: 50%; border: 2px dashed var(--rule);
+    opacity: 0; transition: opacity .25s;
+  }
+  .stage:has(.moved) .perch { opacity: 1; }
+  button {
+    z-index: 1; width: .68em; touch-action: none; cursor: grab; rotate: 158deg;
+    transition: left .85s cubic-bezier(.42,0,.24,1), top .85s ease-in-out, rotate .45s;
+  }
+  img { width: 100%; user-select: none; filter: drop-shadow(-6px -9px 5px #0003); }
+  button:focus-visible { border-radius: 50%; }
+  button.moved {
+    /* Reserve the half-diagonal of the rotated image, including while dragging. */
+    left: clamp(.62em, var(--x, 84%), 100% - .62em);
+    top: clamp(10%, var(--y, 10%), 72%); rotate: 55deg;
+  }
+  button.dragging { transition: none; cursor: grabbing; }
+  .note {
+    position: absolute; bottom: 102%; left: 50%; translate: -50%; rotate: -5deg;
+    font-size: clamp(.85rem, 1.45vw, 1.05rem); white-space: nowrap; color: var(--blue);
+  }
+  .note svg { width: clamp(6.5rem, 13vw, 10rem); margin: auto; }
+  nav { display: flex; gap: 2rem; justify-content: center; color: var(--blue); margin-top: 2rem; }
+  a:hover { color: var(--ink); }
+</style>
+<script>
+  import { makeMovable } from "../lib/movable";
+  const stage = document.querySelector<HTMLElement>(".stage")!;
+  const bug = stage.querySelector("button")!;
+  const note = stage.querySelector<HTMLElement>(".note")!;
+  function announce() {
+    const away = bug.classList.contains("moved");
+    bug.setAttribute("aria-label", away ? "Return the beetle to the 404" : "Let the beetle escape");
+    note.hidden = away;
+  }
+  makeMovable(bug, () => { note.hidden = true; }, () => {
+    const x = parseFloat(bug.style.getPropertyValue("--x"));
+    const y = parseFloat(bug.style.getPropertyValue("--y"));
+    if (Math.abs(x - 50) < 14 && Math.abs(y - 50) < 35) {
+      bug.classList.remove("moved");
+      bug.style.removeProperty("--x");
+      bug.style.removeProperty("--y");
+    }
+    announce();
+  });
+  bug.addEventListener("click", announce);
+  // One escape per visit. Never move a target out from under the pointer or focus.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const escape = setTimeout(() => {
+      if (bug.matches(":focus, :hover") || document.hidden) return;
+      bug.classList.add("moved");
+      announce();
+    }, 2300);
+    bug.addEventListener("pointerdown", () => clearTimeout(escape), { once: true });
+    bug.addEventListener("focus", () => clearTimeout(escape), { once: true });
+  }
+</script>

@@ -1,0 +1,79 @@
+---
+import { Icon } from "astro-icon/components";
+---
+<figure class="not-prose reading-example" data-pagefind-ignore>
+  <figcaption class="micro">Fig. 01 &nbsp; / &nbsp; One message, two visits</figcaption>
+  <fieldset>
+    <legend class="sr-only">Compare what the sender could learn</legend>
+    <div class="switch">
+      <label>
+        <input class="sr-only" type="radio" name="visibility" value="expected" checked/>
+        <span>Expected</span>
+      </label>
+      <label>
+        <input class="sr-only" type="radio" name="visibility" value="exposed" />
+        <span>With the bug</span>
+      </label>
+    </div>
+    <div class="chart" aria-hidden="true">
+      <span></span>
+      <div class="ticks micro"><span>09:00</span><span>09:05</span><span>09:10</span><span>09:15</span></div>
+      {["Reader", "Sender"].map((label, index) => (
+        <>
+          <span class="actor">
+            <Icon name={index ? "lucide:send" : "lucide:book-open"} size={16}/>{label}
+          </span>
+          <div class:list={["track", { sender: index }]}>
+            <div class="visit first"></div>
+            <div class="visit second"></div>
+          </div>
+        </>
+      ))}
+    </div>
+    <p class="expected">The reader opens the conversation twice. The sender only knows when they sent the message.</p>
+    <p class="exposed">The sender could also infer when the conversation was open. In this example, that’s three minutes at 09:02 and another minute at 09:12.</p>
+  </fieldset>
+</figure>
+<style>
+  figure { margin: 2rem 0; border-block: 1px solid var(--rule); padding: 1.4rem 0; }
+  figcaption { color: var(--secondary); }
+  .switch { display: flex; margin-top: 1rem; }
+  label { cursor: pointer; }
+  label span {
+    display: block; padding: .68rem 1rem; font-size: .9rem; line-height: 1.4;
+    font-weight: 540; background: var(--wash); color: var(--ink);
+  }
+  input:checked + span { background: var(--blue-fill); color: white; }
+  input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .chart {
+    display: grid; grid-template-columns: auto 1fr; gap: .75rem 1.3rem; align-items: center;
+    margin: 1.6rem 0 1.3rem;
+  }
+  .actor { display: flex; gap: .6rem; align-items: center; font-weight: 530; font-size: .95rem; }
+  .ticks { display: flex; justify-content: space-between; font-size: .72rem; color: var(--secondary); }
+  .track {
+    display: grid; grid-template-columns: repeat(15, 1fr); height: 2rem;
+    border-inline-end: 1px solid var(--rule); background: var(--wash)
+      repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(100% / 15));
+  }
+  .visit { background: var(--ink); }
+  .first { grid-column: 3 / span 3; }
+  .second { grid-column: 13; }
+  .sender .visit {
+    background: var(--blue); transform-origin: left; transition: transform .32s;
+  }
+  .sender .second { transition-delay: .12s; }
+  fieldset:has([value="expected"]:checked) .sender .visit { transform: scaleX(0); }
+  fieldset:has([value="expected"]:checked) .exposed,
+  fieldset:has([value="exposed"]:checked) .expected { display: none; }
+  p { color: var(--secondary); max-width: 62ch; font-size: .95rem; line-height: 1.55; }
+  @media(max-width: 520px) {
+    .chart { column-gap: .85rem; }
+    .actor { font-size: .82rem; gap: .35rem; }
+    .ticks { font-size: .64rem; }
+  }
+  @media(forced-colors: active) {
+    input:checked + span { outline: 2px solid Highlight; }
+    .visit { border: 3px solid CanvasText; }
+  }
+</style>

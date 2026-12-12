@@ -2,6 +2,14 @@
 import Base from "./Base.astro";
 import ProgressBar from "../components/ProgressBar.astro";
 import Engagement from "../components/Engagement.astro";
+import { Icon } from "astro-icon/components";
+import Severity from "../components/Severity.astro";
+import AuthorNote from "../components/AuthorNote.astro";
+import ImageViewer from "../components/ImageViewer.astro";
+import "../styles/report-print.css";
+import { elapsed } from "../lib/timeline";
+import { beetle } from "../lib/specimens";
+import { formatDate, two } from "../lib/content";
 import type { CollectionEntry } from "astro:content";
 
 interface Heading {
@@ -21,30 +29,19 @@ interface Props {
 const { entry, prev, next, readingTime, headings = [] } = Astro.props;
 const { title, date, severity, platform, tags, summary, cve, ghsa, ghsaUrl, cvss } =
   entry.data;
+const updated = entry.data.updated && entry.data.updated > date ? entry.data.updated : undefined;
 const ghsaHref = ghsaUrl ?? (ghsa ? `https://github.com/advisories/${ghsa}` : undefined);
-
-const severityColors: Record<string, string> = {
-  critical: "text-severity-critical",
-  high: "text-severity-high",
-  medium: "text-severity-medium",
-  low: "text-severity-low",
-  info: "text-severity-info",
-};
+const events = entry.data.timeline ?? [];
+const reported = events.find(event => event.milestone === "reported");
+const resolution = events.find(event => event.milestone === "resolved" || event.milestone === "fixed");
+const duration = reported && resolution && elapsed(reported.date, resolution.date, "resolution");
 
 function cvssColor(score: number): string {
-  if (score >= 9.0) return "#ef4444";
-  if (score >= 7.0) return "#f97316";
-  if (score >= 4.0) return "#eab308";
-  if (score >= 0.1) return "#3b82f6";
-  return "#71717a";
-}
-
-function cvssLabel(score: number): string {
-  if (score >= 9.0) return "Critical";
-  if (score >= 7.0) return "High";
-  if (score >= 4.0) return "Medium";
-  if (score >= 0.1) return "Low";
-  return "None";
+  if (score >= 9.0) return "var(--severity-critical)";
+  if (score >= 7.0) return "var(--severity-high)";
+  if (score >= 4.0) return "var(--severity-medium)";
+  if (score >= 0.1) return "var(--severity-low)";
+  return "var(--severity-info)";
 }
 
 const slug = entry.id;
@@ -53,37 +50,6 @@ const pageUrl = new URL(`/writeups/${slug}`, Astro.site).href;
 
 const pageTitle = [cve, title].filter(Boolean).join(": ") + " | Paul Koeck";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: title,
-  description: summary,
-  datePublished: date.toISOString(),
-  image: ogImage,
-  wordCount: readingTime ? readingTime * 230 : undefined,
-  mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
-  author: {
-    "@type": "Person",
-    name: "Paul Koeck",
-    url: "https://paul.koeck.dev",
-  },
-  publisher: {
-    "@type": "Person",
-    name: "Paul Koeck",
-    url: "https://paul.koeck.dev",
-  },
-  keywords: tags.join(", "),
-};
-
-const breadcrumbLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: "https://paul.koeck.dev" },
-    { "@type": "ListItem", position: 2, name: "Writeups", item: "https://paul.koeck.dev/writeups" },
-    { "@type": "ListItem", position: 3, name: title, item: pageUrl },
-  ],
-};
 ---
 
 <Base
@@ -93,165 +59,227 @@ const breadcrumbLd = {
     type: "article",
     image: ogImage,
     article: {
+      title,
       publishedTime: date.toISOString(),
+      modifiedTime: updated?.toISOString(),
       tags,
     },
   }}
 >
-  <ProgressBar />
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
-  <article data-pagefind-body>
-    <header class="mb-14">
-      <div class="flex items-center gap-2.5 text-sm mb-5">
-        <span
-          class:list={[
-            "font-medium uppercase text-xs tracking-widest",
-            severityColors[severity],
-          ]}
-        >
-          {severity}
+  <article class="reading" data-pagefind-body>
+    <header>
+      <div class="summary-row">
+        <a class="route-link micro" href="/writeups" data-pagefind-ignore>
+          <Icon name="lucide:arrow-left" size={16}/> Writeups
+        </a>
+        <span class="route-link micro platform">
+          {platform === "Discord" && <Icon name="simple-icons:discord" size={20}/>}
+          {platform}
         </span>
-        <span class="text-zinc-600">/</span>
-        <span class="text-zinc-400">{platform}</span>
-        <span class="text-zinc-600">/</span>
-        <time class="text-zinc-400" datetime={date.toISOString()}>
-          {
-            date.toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })
-          }
-        </time>
-        {
-          readingTime && (
-            <>
-              <span class="text-zinc-600">/</span>
-              <span class="text-zinc-500">{readingTime} min read</span>
-            </>
-          )
-        }
+        <Severity level={severity} />
+        {resolution && (
+          <span class="outcome route-link micro">
+            <Icon name="lucide:circle-check" size={16}/>
+            {resolution.milestone}{duration && ` ${duration}`}
+          </span>
+        )}
       </div>
-      <h1
-        class="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-50 leading-tight mb-4"
-      >
-        {title}
-      </h1>
-      <p class="text-zinc-400 leading-relaxed">{summary}</p>
-
-      {/* CVSS + CVE/GHSA */}
-      {
-        (cvss != null || cve || ghsa) && (
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-6 text-sm font-mono text-zinc-500">
-            {cvss != null && (
-              <>
-                <span>CVSS</span>
-                <div class="flex items-center gap-0.5">
-                  {Array.from({ length: 10 }, (_, i) => (
-                    <div
-                      class="w-1.5 h-4 rounded-sm"
-                      style={`background: ${i < Math.round(cvss) ? cvssColor(cvss) : "rgb(39 39 42 / 0.5)"}`}
-                    />
-                  ))}
-                </div>
-                <span class="font-medium" style={`color: ${cvssColor(cvss)}`}>
-                  {cvss.toFixed(1)}
-                </span>
-              </>
-            )}
-            {cvss != null && (cve || ghsa) && (
-              <span class="text-zinc-700">|</span>
-            )}
-            {cve && (
-              <a
-                href={`https://nvd.nist.gov/vuln/detail/${cve}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-zinc-300 transition-colors"
-              >
-                {cve}
-              </a>
-            )}
-            {ghsa && ghsaHref && (
-              <a
-                href={ghsaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-zinc-300 transition-colors"
-              >
-                {ghsa}
-              </a>
-            )}
-          </div>
-        )
-      }
+      <div class="headline">
+        <h1 class="display">{title}</h1>
+        <img src="/specimens/beetle.webp" srcset={beetle} sizes="120px" loading="lazy" alt="" width="1024" height="1536" />
+      </div>
+      <p class="lead">{summary}</p>
+      {(cvss != null || cve || ghsa) && (
+        <div class="advisories micro">
+          {cvss != null && (
+            <span class="route-link">
+              CVSS
+              <span class="scale" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, i) =>
+                  <i style={`background: ${i < Math.round(cvss) ? cvssColor(cvss) : "var(--rule)"}`} />
+                )}
+              </span>
+              {cvss.toFixed(1)}
+            </span>
+          )}
+          {cve && <a href={`https://nvd.nist.gov/vuln/detail/${cve}`} target="_blank" rel="noopener noreferrer">{cve} ↗</a>}
+          {ghsa && ghsaHref && <a href={ghsaHref} target="_blank" rel="noopener noreferrer">{ghsa} ↗</a>}
+        </div>
+      )}
+      <div class="byline micro" data-pagefind-ignore>
+        <a href="/about">Paul Koeck</a>
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <time class="updated" datetime={updated.toISOString()}>Updated {formatDate(updated)}</time>}
+        {readingTime && <span>{readingTime} min read</span>}
+        <button id="copy-link" class="route-link" aria-label="Copy article link">
+          <Icon name="lucide:link" size={16}/><Icon name="lucide:check" size={16}/>
+          <span role="status">Copy link</span>
+        </button>
+        <button id="print" class="route-link" aria-label="Print or save as PDF" title="Print or save as PDF">
+          <Icon name="lucide:printer" size={16}/> <span>Print</span>
+        </button>
+      </div>
+      <ProgressBar />
+      <a class="print-url" href={pageUrl} data-pagefind-ignore>{pageUrl}</a>
     </header>
+    <div class="reading-grid">
+      <aside data-pagefind-ignore>
+        {headings.length > 0 && (
+          <details class="contents">
+            <summary class="micro">Contents <Icon name="lucide:chevron-down" size={16}/></summary>
+            <nav aria-label="Article sections">
+              {headings.map((heading, i) => (
+                <a class:list={["entry", { sub: heading.depth === 3 }]} href={`#${heading.slug}`}>
+                  <span class="micro">{two(i + 1)}</span>
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
+        <a class="top micro route-link" href="#main-content">Back to top <Icon name="lucide:arrow-up" size={15}/></a>
+      </aside>
 
-    <div
-      class="prose prose-invert prose-base max-w-none prose-headings:tracking-tight prose-code:before:content-none prose-code:after:content-none"
-    >
-      <slot />
+      <div class="article-body">
+        <div class="prose"><slot /></div>
+        <div data-pagefind-ignore>
+          <AuthorNote />
+          <Engagement slug={slug} />
+          {(prev || next) && (
+            <nav class="siblings" aria-label="More writeups">
+              {prev && (
+                <a href={`/writeups/${prev.id}`}>
+                  <span class="micro">← Previous</span>{prev.data.title}
+                </a>
+              )}
+              {next && (
+                <a href={`/writeups/${next.id}`} class="next">
+                  <span class="micro">Next →</span>{next.data.title}
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+      </div>
     </div>
-    <Engagement slug={slug} />
-    {
-      (prev || next) && (
-        <nav class="mt-6 pt-4 border-t border-zinc-800/60 grid grid-cols-2 gap-8">
-          {prev ? (
-            <a
-              href={`/writeups/${prev.id}`}
-              class="group flex flex-col gap-1"
-            >
-              <span class="text-xs text-zinc-500 group-hover:text-zinc-300 transition-colors">
-                &larr; Previous
-              </span>
-              <span class="text-sm text-zinc-300 group-hover:text-zinc-100 transition-colors">
-                {prev.data.title}
-              </span>
-            </a>
-          ) : (
-            <div />
-          )}
-          {next ? (
-            <a
-              href={`/writeups/${next.id}`}
-              class="group flex flex-col gap-1 items-end text-right"
-            >
-              <span class="text-xs text-zinc-500 group-hover:text-zinc-300 transition-colors">
-                Next &rarr;
-              </span>
-              <span class="text-sm text-zinc-300 group-hover:text-zinc-100 transition-colors">
-                {next.data.title}
-              </span>
-            </a>
-          ) : (
-            <div />
-          )}
-        </nav>
-      )
-    }
   </article>
-  <script>
-    function initAnchorLinks() {
-      document.querySelectorAll(".prose h2[id], .prose h3[id]").forEach((h) => {
-        if (h.querySelector("a[href^='#']")) return;
-        h.style.cursor = "pointer";
-        h.addEventListener("click", () => {
-          const id = h.getAttribute("id");
-          if (!id) return;
-          history.replaceState(null, "", `#${id}`);
-          h.scrollIntoView({ behavior: "smooth" });
-        });
-      });
-    }
-
-    function scrollToHash() {
-      const hash = window.location.hash.slice(1);
-      if (!hash) return;
-      const target = document.getElementById(hash);
-      if (target) target.scrollIntoView();
-    }
-
-    initAnchorLinks();
-  </script>
+  <ImageViewer />
 </Base>
+
+<style>
+  .summary-row, .byline, .advisories { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.65rem; }
+  .summary-row .platform { margin-left: auto; }
+  .outcome { color: var(--tip); }
+  .summary-row a:hover { color: var(--blue); }
+  .display { font-size: clamp(2.9rem, 6.7vw, 6.6rem); margin-block: .36em .29em; }
+  .headline { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  .headline img { flex: none; width: 10.5%; margin-right: 4%; rotate: -26deg; filter: drop-shadow(4px 6px 4px #0003); }
+  .byline { margin-top: 2rem; }
+  .byline a, .advisories a { color: var(--blue); }
+  .byline a:hover, .advisories a:hover { text-decoration: underline; }
+  .byline button { text-transform: uppercase; padding-block: .6rem; margin-block: -.6rem; }
+  #copy-link { margin-left: auto; }
+  .updated { color: var(--secondary); }
+  #copy-link:not(.done) svg:last-of-type, #copy-link.done svg:first-of-type { display: none; }
+  #copy-link.done { color: var(--blue); }
+  .advisories { margin-top: 1.5rem; }
+  .scale { display: flex; gap: 2px; }
+  .scale i { width: .44rem; height: 1rem; }
+  aside { position: sticky; top: 2rem; max-height: calc(100svh - 4rem); overflow-y: auto; }
+  summary { display: flex; justify-content: space-between; align-items: center; list-style: none; padding: .5rem 0 1.2rem; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary svg { transform: rotate(180deg); }
+  .entry { display: flex; gap: 1rem; font-size: .95rem; line-height: 1.35; color: var(--secondary); padding: .53rem 0; font-weight: 480; }
+  .entry .micro { padding-top: .11rem; }
+  .entry.sub { padding-left: 1.25rem; font-size: .88rem; }
+  .entry:hover, .entry[aria-current] { color: var(--blue); }
+  .entry[aria-current] { font-weight: 620; }
+  .entry:focus-visible, summary:focus-visible, .top:focus-visible { outline-offset: -2px; }
+  .top { margin-top: 1.75rem; }
+  .siblings { display: flex; gap: 1.5rem; border-top: 1px solid var(--rule); padding: 1.75rem 0 0; margin-top: 1.5rem; }
+  .siblings a { max-width: 22rem; font-size: 1.1rem; line-height: 1.3; }
+  .siblings .micro { display: block; margin-bottom: .6rem; color: var(--blue); }
+  .next { margin-left: auto; text-align: right; }
+  .prose :global(:is(h2,h3)[id]) { cursor: pointer; }
+  .prose :global(.section-link) {
+    display: inline-block; position: relative; padding-inline: .35em; opacity: 0;
+    color: var(--blue); text-decoration: none; font-size: .75em; font-weight: 500;
+  }
+  .prose :global(:is(h2,h3):is(:hover,:target) .section-link),
+  .prose :global(.section-link:is(:focus-visible,.done)) { opacity: 1; }
+  .prose :global(.section-link.done span) {
+    position: absolute; right: 0; bottom: 100%; padding: .35rem .5rem;
+    background: var(--blue-fill); color: white; font: 500 .75rem var(--font-mono); letter-spacing: 0;
+  }
+  @media (hover: none) { .prose :global(.section-link) { opacity: 1; } }
+  @media(max-width: 900px) {
+    .headline img { display: none; }
+    aside { position: static; max-height: none; border-bottom: 1px solid var(--rule); }
+    summary { padding: 1.1rem 0; }
+    details nav { padding-bottom: 1rem; }
+    .top, aside:not(:has(details)) { display: none; }
+    .reading-grid { padding-top: 0; }
+    .byline, .summary-row { gap: .85rem; }
+    .siblings { flex-direction: column; }
+  }
+  @media(max-width: 640px) {
+    .outcome { width: 100%; }
+    .byline { font-size: .64rem; gap: .85rem .55rem; }
+    .byline .updated { order: 1; width: 100%; }
+    .byline button { padding-inline: .4rem; }
+    #print { margin-right: -.4rem; }
+    .byline button span { position: absolute; width: 1px; height: 1px; white-space: nowrap; clip-path: inset(50%); overflow: hidden; }
+    .display { font-size: clamp(2.25rem, 10.7vw, 3.2rem); }
+  }
+</style>
+<script>
+  import { bindCopy } from "../lib/copy";
+  const articleUrl = location.origin + location.pathname;
+  bindCopy(document.getElementById("copy-link")!, () => articleUrl, "Copy article link");
+  document.getElementById("print")!.addEventListener("click", () => window.print());
+
+  const contents = document.querySelector<HTMLDetailsElement>(".contents");
+  if (contents) {
+    const narrow = matchMedia("(max-width: 900px)");
+    const fit = () => { contents.open = !narrow.matches; };
+    fit();
+    narrow.addEventListener("change", fit);
+    contents.querySelector("nav")?.addEventListener("click", event => {
+      if (narrow.matches && (event.target as Element).closest("a")) contents.open = false;
+    });
+    const sections = Array.from(contents.querySelectorAll("a"), link => ({
+      link, heading: document.getElementById(link.hash.slice(1)),
+    }));
+    let current: HTMLAnchorElement | undefined;
+    function track() {
+      const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let active = sections[0].link;
+      for (const { link, heading } of sections) {
+        if (heading && (bottom || heading.getBoundingClientRect().top <= 90)) active = link;
+      }
+      if (current === active) return;
+      current?.removeAttribute("aria-current");
+      active.setAttribute("aria-current", "location");
+      current = active;
+    }
+    window.addEventListener("scroll", track, { passive: true });
+    track();
+  }
+  for (const heading of document.querySelectorAll(".prose h2[id], .prose h3[id]")) {
+    if (heading.querySelector("a[href^='#']")) continue;
+    const link = document.createElement("a");
+    link.href = "#" + heading.id;
+    link.textContent = "#";
+    link.setAttribute("aria-label", "Copy link to " + heading.textContent);
+    link.title = "Copy section link";
+    link.className = "section-link";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    link.appendChild(status);
+    bindCopy(link, () => articleUrl + link.hash, "Copy section link");
+    heading.appendChild(link);
+    heading.addEventListener("click", event => {
+      if (!(event.target as Element).closest("a")) location.hash = heading.id;
+    });
+  }
+</script>
